@@ -1,7 +1,7 @@
 # Game Awards
 
-A static SvelteKit app that displays CSV files from the `data` directory. There is
-no backend or database.
+A static SvelteKit app with an awards overview and a searchable full-data page.
+It reads CSV files from the `data` directory and has no backend or database.
 
 ## Getting started
 
@@ -10,9 +10,9 @@ npm install
 npm run dev
 ```
 
-Open the address printed by Vite. Replace `data/example.csv` with your own CSV
-files, or add more `.csv` files directly to `data`. The first row supplies the
-table headings. The example contains fictional data.
+Open the address printed by Vite to see the awards overview. Choose **See full
+data** to search and browse the complete CSV table. Add more `.csv` files
+directly to `data`; the first row supplies the table headings.
 
 CSV files are bundled when the app is built, so rebuild and redeploy after
 changing or adding files. The dev server picks up edits; restart it if a newly
