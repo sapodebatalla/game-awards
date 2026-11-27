@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -11,16 +12,16 @@
 
 <div class="site-shell">
 	<header class="site-header">
-		<a class="brand" href="/" aria-label="Game Awards home">
+		<a class="brand" href={resolve('/')} aria-label="Game Awards home">
 			<span class="brand-mark" aria-hidden="true">G</span>
 			<span>Game Awards<span class="brand-period">.</span></span>
 		</a>
 		<nav aria-label="Main navigation">
-			<a href="/">Overview</a>
-			<a href="/games">Games</a>
-			<a href="/non-games">Non-games</a>
-			<a href="/by-year">By year</a>
-			<a href="/data">See full data</a>
+			<a href={resolve('/')}>Overview</a>
+			<a href={resolve('/games')}>Games</a>
+			<a href={resolve('/non-games')}>Non-games</a>
+			<a href={resolve('/by-year')}>By year</a>
+			<a href={resolve('/data')}>See full data</a>
 		</nav>
 	</header>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -17,7 +18,7 @@
 
 <main>
 	<div class="page-heading">
-		<a class="back-link" href="/">← Overview</a>
+		<a class="back-link" href={resolve('/')}>← Overview</a>
 		<p class="eyebrow">YEAR BY YEAR</p>
 		<h1>By year<span>.</span></h1>
 		<p class="description">
@@ -32,7 +33,7 @@
 				<ul>
 					{#each data.years as year}
 						<li>
-							<a href="/by-year/{year}" aria-current={year === data.year ? 'page' : undefined}>
+							<a href={resolve('/by-year/[year]', { year })} aria-current={year === data.year ? 'page' : undefined}>
 								{year}
 							</a>
 						</li>
@@ -83,7 +84,7 @@
 	</div>
 
 	<footer>
-		<a href="/">← Back to overview</a>
+		<a href={resolve('/')}>← Back to overview</a>
 		<span>Game Awards archive</span>
 	</footer>
 </main>

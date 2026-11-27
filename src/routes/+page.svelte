@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -28,7 +29,7 @@
 			<p class="intro">
 				A living record of the games, people, and moments celebrated across video game awards.
 			</p>
-			<a class="primary-link" href="/data">
+			<a class="primary-link" href={resolve('/data')}>
 				Explore the full archive <span aria-hidden="true">↗</span>
 			</a>
 		</div>
@@ -145,7 +146,7 @@
 					{:else}
 						<p class="no-winners">Winner data will appear here when available.</p>
 					{/if}
-					<a class="text-link" href="/data">Browse every result <span aria-hidden="true">→</span></a>
+					<a class="text-link" href={resolve('/data')}>Browse every result <span aria-hidden="true">→</span></a>
 				</article>
 			</div>
 		</section>
@@ -153,7 +154,7 @@
 
 	<footer>
 		<span>Made for the love of games.</span>
-		<a href="/data">See full data <span aria-hidden="true">↗</span></a>
+		<a href={resolve('/data')}>See full data <span aria-hidden="true">↗</span></a>
 	</footer>
 </main>
 

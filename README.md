@@ -36,6 +36,21 @@ npm run build
 Deploy the contents of `build/` to any static hosting service. To preview the
 production build locally, run `npm run preview`.
 
+### GitHub Pages
+
+In the repository's **Settings → Pages**, set the source to **GitHub Actions**.
+The Pages workflow builds and deploys on pushes to `main` or `master`, and can
+also be run manually from the Actions tab. Change the workflow's branch filter
+if the default branch has a different name.
+
+The workflow builds project sites for `https://<owner>.github.io/<repository>/`
+and user or organization sites named `<owner>.github.io` for the domain root.
+For a custom domain serving the site at its root, set `BASE_PATH` to an empty
+value in the workflow instead.
+
+To build locally for a project site, use `BASE_PATH=/repository npm run build`;
+leave it unset for a root deployment.
+
 ## Data tools
 
 The `tools` directory contains scripts that enrich the awards CSV with each

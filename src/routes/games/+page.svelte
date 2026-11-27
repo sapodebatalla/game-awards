@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import PlatformIcon from '#lib/PlatformIcon.svelte';
 	import type { PageProps } from './$types';
 
@@ -31,7 +32,7 @@
 
 <main>
 	<div class="page-heading">
-		<a class="back-link" href="/">← Overview</a>
+		<a class="back-link" href={resolve('/')}>← Overview</a>
 		<p class="eyebrow">THE WINNERS' CIRCLE</p>
 		<h1>Games<span>.</span></h1>
 		<p class="description">
@@ -139,7 +140,7 @@
 	{/if}
 
 	<footer>
-		<a href="/">← Back to overview</a>
+		<a href={resolve('/')}>← Back to overview</a>
 		<span>Game Awards archive</span>
 	</footer>
 </main>
