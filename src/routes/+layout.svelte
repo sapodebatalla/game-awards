@@ -18,6 +18,7 @@
 		<nav aria-label="Main navigation">
 			<a href="/">Overview</a>
 			<a href="/games">Games</a>
+			<a href="/non-games">Non-games</a>
 			<a href="/by-year">By year</a>
 			<a href="/data">See full data</a>
 		</nav>
