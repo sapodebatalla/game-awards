@@ -14,6 +14,14 @@ Open the address printed by Vite to see the awards overview. Choose **See full
 data** to search and browse the complete CSV table. Add more `.csv` files
 directly to `data`; the first row supplies the table headings.
 
+Game nominations live in `data/geoff-keighley-awards.csv`. Awards given to
+non-game nominees — esports teams, players and events, studios, people from
+the gaming community, publications, and film/TV adaptations — are kept in the
+`data/geoff-keighley-awards-*.csv` files instead. The overview and per-year
+pages combine every awards CSV, while the games page only counts wins from the
+main games CSV, so a team's, person's, or adaptation's award is never credited
+to the game it is associated with.
+
 CSV files are bundled when the app is built, so rebuild and redeploy after
 changing or adding files. The dev server picks up edits; restart it if a newly
 added or removed file is not detected.
@@ -27,3 +35,19 @@ npm run build
 
 Deploy the contents of `build/` to any static hosting service. To preview the
 production build locally, run `npm run preview`.
+
+## Data tools
+
+The `tools` directory contains scripts that enrich the awards CSV with each
+game's first release date and platform(s), scraped from the Wikipedia articles
+listed in `platform_sources`:
+
+```sh
+python3 tools/scrape_releases.py      # fetch & parse infoboxes -> tools/releases.json
+python3 tools/add_release_columns.py  # write first_release_* columns into the CSV
+```
+
+`scrape_releases.py` caches fetched pages in `tools/wikicache.json`, so reruns
+only download new articles. Both intermediate files are gitignored. The
+`first_release_date` column uses ISO format (`YYYY-MM-DD`, truncated when only
+the month or year is known); cancelled games are left blank.

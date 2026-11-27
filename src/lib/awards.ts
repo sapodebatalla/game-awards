@@ -18,6 +18,32 @@ export type AwardsOverview = {
 	leadingWinners: { name: string; wins: number }[];
 };
 
+export type YearNominee = {
+	name: string;
+	isWinner: boolean;
+};
+
+export type YearCategory = {
+	ceremony: string;
+	category: string;
+	nominees: YearNominee[];
+};
+
+export type GameCategoryWin = {
+	year: string;
+	ceremony: string;
+	category: string;
+};
+
+export type GameCard = {
+	name: string;
+	wins: number;
+	categories: GameCategoryWin[];
+	releaseDate: string | null;
+	releasePlatforms: string[];
+	dataIssues: string[];
+};
+
 const files = import.meta.glob<string>('../../data/*.csv', {
 	eager: true,
 	query: '?raw',
@@ -45,43 +71,72 @@ export function loadAwardTables(): CsvTable[] {
 		});
 }
 
-export function summarizeAwards(tables: CsvTable[]): AwardsOverview | null {
-	const table = tables.find((candidate) =>
-		['year', 'category', 'winner'].every((name) =>
-			candidate.columns.some((column) => column.toLowerCase() === name)
-		)
+function isAwardsTable(candidate: CsvTable): boolean {
+	return ['year', 'category', 'winner'].every((name) =>
+		candidate.columns.some((column) => column.toLowerCase() === name)
 	);
-	if (!table) return null;
+}
 
-	const columnIndex = (name: string) =>
-		table.columns.findIndex((column) => column.toLowerCase() === name);
-	const yearIndex = columnIndex('year');
-	const categoryIndex = columnIndex('category');
-	const ceremonyIndex = columnIndex('ceremony');
-	const winnerIndex = columnIndex('winner');
-	const statusIndex = columnIndex('winner_status');
+/** The table of game nominations (the only one carrying release/platform data). */
+function findGamesTable(tables: CsvTable[]): CsvTable | undefined {
+	return tables.find(
+		(candidate) =>
+			isAwardsTable(candidate) &&
+			candidate.columns.some((column) => column.toLowerCase() === 'first_release_date')
+	);
+}
+
+/**
+ * All award tables (games plus esports teams/players, adaptations, people, …),
+ * with the games table first.
+ */
+function findAwardsTables(tables: CsvTable[]): CsvTable[] {
+	const awards = tables.filter(isAwardsTable);
+	const games = findGamesTable(tables);
+	return games ? [games, ...awards.filter((table) => table !== games)] : awards;
+}
+
+export function summarizeAwards(tables: CsvTable[]): AwardsOverview | null {
+	const awardTables = findAwardsTables(tables);
+	if (awardTables.length === 0) return null;
+
 	const entriesByYear = new Map<string, number>();
 	const categories = new Set<string>();
 	const ceremonies = new Set<string>();
 	const seenAwards = new Set<string>();
 	const winnerTotals = new Map<string, number>();
+	const errors: string[] = [];
+	let totalEntries = 0;
 
-	for (const row of table.rows) {
-		const year = row[yearIndex]?.trim();
-		const category = row[categoryIndex]?.trim();
-		const ceremony = row[ceremonyIndex]?.trim();
-		if (year) entriesByYear.set(year, (entriesByYear.get(year) ?? 0) + 1);
-		if (category) categories.add(category);
-		if (ceremony) ceremonies.add(ceremony);
+	for (const table of awardTables) {
+		const columnIndex = (name: string) =>
+			table.columns.findIndex((column) => column.toLowerCase() === name);
+		const yearIndex = columnIndex('year');
+		const categoryIndex = columnIndex('category');
+		const ceremonyIndex = columnIndex('ceremony');
+		const winnerIndex = columnIndex('winner');
+		const statusIndex = columnIndex('winner_status');
 
-		const winner = row[winnerIndex]?.trim();
-		const status = row[statusIndex]?.trim();
-		if (!year || !category || !winner || status !== 'awarded') continue;
+		totalEntries += table.rows.length;
+		errors.push(...table.errors.map((error) => `${table.name}: ${error}`));
 
-		const awardKey = `${year}\u0000${ceremony ?? ''}\u0000${category}`;
-		if (seenAwards.has(awardKey)) continue;
-		seenAwards.add(awardKey);
-		winnerTotals.set(winner, (winnerTotals.get(winner) ?? 0) + 1);
+		for (const row of table.rows) {
+			const year = row[yearIndex]?.trim();
+			const category = row[categoryIndex]?.trim();
+			const ceremony = row[ceremonyIndex]?.trim();
+			if (year) entriesByYear.set(year, (entriesByYear.get(year) ?? 0) + 1);
+			if (category) categories.add(category);
+			if (ceremony) ceremonies.add(ceremony);
+
+			const winner = row[winnerIndex]?.trim();
+			const status = row[statusIndex]?.trim();
+			if (!year || !category || !winner || status !== 'awarded') continue;
+
+			const awardKey = `${year}\u0000${ceremony ?? ''}\u0000${category}`;
+			if (seenAwards.has(awardKey)) continue;
+			seenAwards.add(awardKey);
+			winnerTotals.set(winner, (winnerTotals.get(winner) ?? 0) + 1);
+		}
 	}
 
 	const years = Array.from(entriesByYear.keys()).sort((a, b) => Number(a) - Number(b));
@@ -90,13 +145,182 @@ export function summarizeAwards(tables: CsvTable[]): AwardsOverview | null {
 		.slice(0, 5);
 
 	return {
-		name: table.name,
-		errors: table.errors,
-		totalEntries: table.rows.length,
+		name: awardTables[0].name,
+		errors,
+		totalEntries,
 		years,
 		categoryCount: categories.size,
 		ceremonyCount: ceremonies.size,
 		entriesByYear: years.map((year) => ({ year, count: entriesByYear.get(year) ?? 0 })),
 		leadingWinners
 	};
+}
+
+export function listAwardYears(tables: CsvTable[]): string[] {
+	const years = new Set<string>();
+	for (const table of findAwardsTables(tables)) {
+		const yearIndex = table.columns.findIndex((column) => column.toLowerCase() === 'year');
+		for (const row of table.rows) {
+			const year = row[yearIndex]?.trim();
+			if (year) years.add(year);
+		}
+	}
+
+	return Array.from(years).sort((a, b) => Number(b) - Number(a));
+}
+
+export function getAwardsForYear(tables: CsvTable[], year: string): YearCategory[] {
+	const categories = new Map<string, YearCategory>();
+	for (const table of findAwardsTables(tables)) {
+		const columnIndex = (name: string) =>
+			table.columns.findIndex((column) => column.toLowerCase() === name);
+		const yearIndex = columnIndex('year');
+		const ceremonyIndex = columnIndex('ceremony');
+		const categoryIndex = columnIndex('category');
+		const nomineeIndex = columnIndex('nominee');
+		const winnerIndex = columnIndex('winner');
+		const statusIndex = columnIndex('winner_status');
+
+		for (const row of table.rows) {
+			if (row[yearIndex]?.trim() !== year) continue;
+			const category = row[categoryIndex]?.trim();
+			const nominee = row[nomineeIndex]?.trim();
+			if (!category || !nominee) continue;
+
+			const ceremony = row[ceremonyIndex]?.trim() ?? '';
+			const key = `${ceremony}\u0000${category}`;
+			let entry = categories.get(key);
+			if (!entry) {
+				entry = { ceremony, category, nominees: [] };
+				categories.set(key, entry);
+			}
+
+			const winner = row[winnerIndex]?.trim();
+			const status = row[statusIndex]?.trim();
+			entry.nominees.push({
+				name: nominee,
+				isWinner: Boolean(winner) && nominee === winner && status !== 'pending'
+			});
+		}
+	}
+
+	return Array.from(categories.values());
+}
+
+/**
+ * Extract the value for one game from a per-game field such as
+ * "The Orange Box: 2007-10-10 | Portal: 2007-10-10".
+ */
+function perGameValue(field: string | undefined, game: string): string | null {
+	if (!field) return null;
+	const prefix = `${game}: `;
+	for (const part of field.split(' | ')) {
+		const trimmed = part.trim();
+		if (trimmed.startsWith(prefix)) {
+			const value = trimmed.slice(prefix.length).trim();
+			if (value) return value;
+		}
+	}
+	return null;
+}
+
+/** List the ways a game's data is missing or imprecise, if any. */
+function gameDataIssues(game: Pick<GameCard, 'releaseDate' | 'releasePlatforms'>): string[] {
+	const issues: string[] = [];
+	if (!game.releaseDate) {
+		issues.push('Unknown release date');
+	} else if (!/^\d{4}-\d{2}-\d{2}$/.test(game.releaseDate)) {
+		issues.push('Imprecise release date');
+	}
+	if (game.releasePlatforms.length === 0) {
+		issues.push('Unknown platform');
+	}
+	return issues;
+}
+
+export function listWinningGames(tables: CsvTable[]): GameCard[] {
+	const table = findGamesTable(tables);
+	if (!table) return [];
+
+	const columnIndex = (name: string) =>
+		table.columns.findIndex((column) => column.toLowerCase() === name);
+	const yearIndex = columnIndex('year');
+	const ceremonyIndex = columnIndex('ceremony');
+	const categoryIndex = columnIndex('category');
+	const nomineeIndex = columnIndex('nominee');
+	const gamesIndex = columnIndex('associated_games');
+	const releaseDateIndex = columnIndex('first_release_date');
+	const releasePlatformsIndex = columnIndex('first_release_platforms');
+	const winnerIndex = columnIndex('winner');
+	const statusIndex = columnIndex('winner_status');
+
+	type GameEntry = GameCard & { seenWins: Set<string> };
+	const games = new Map<string, GameEntry>();
+
+	for (const row of table.rows) {
+		const nominee = row[nomineeIndex]?.trim();
+		const winner = row[winnerIndex]?.trim();
+		const status = row[statusIndex]?.trim();
+		if (!nominee || !winner || nominee !== winner || status === 'pending') continue;
+
+		const year = row[yearIndex]?.trim();
+		const ceremony = row[ceremonyIndex]?.trim() ?? '';
+		const category = row[categoryIndex]?.trim();
+		if (!year || !category) continue;
+
+		const names = (row[gamesIndex]?.trim() ?? '')
+			.split(';')
+			.map((name) => name.trim())
+			.filter(Boolean);
+
+		for (const name of names) {
+			let entry = games.get(name);
+			if (!entry) {
+				entry = {
+					name,
+					wins: 0,
+					categories: [],
+					releaseDate: null,
+					releasePlatforms: [],
+					dataIssues: [],
+					seenWins: new Set()
+				};
+				games.set(name, entry);
+			}
+
+			const winKey = `${year}\u0000${ceremony}\u0000${category}`;
+			if (!entry.seenWins.has(winKey)) {
+				entry.seenWins.add(winKey);
+				entry.wins += 1;
+				entry.categories.push({ year, ceremony, category });
+			}
+
+			if (!entry.releaseDate) {
+				entry.releaseDate = perGameValue(row[releaseDateIndex], name);
+			}
+			if (entry.releasePlatforms.length === 0) {
+				entry.releasePlatforms =
+					perGameValue(row[releasePlatformsIndex], name)
+						?.split(',')
+						.map((platform) => platform.trim())
+						.filter(Boolean) ?? [];
+			}
+		}
+	}
+
+	return Array.from(games.values(), ({ seenWins: _seenWins, ...card }) => ({
+		...card,
+		categories: card.categories.sort(
+			(a, b) => Number(a.year) - Number(b.year) || a.category.localeCompare(b.category)
+		),
+		dataIssues: gameDataIssues(card)
+	})).sort((a, b) => {
+		if (a.wins !== b.wins) return b.wins - a.wins;
+		if (a.releaseDate !== b.releaseDate) {
+			if (!a.releaseDate) return 1;
+			if (!b.releaseDate) return -1;
+			return a.releaseDate.localeCompare(b.releaseDate);
+		}
+		return a.name.localeCompare(b.name);
+	});
 }
