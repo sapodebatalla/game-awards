@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { createServer } from 'vite';
+
+const server = await createServer({
+	configFile: false,
+	appType: 'custom',
+	server: { middlewareMode: true }
+});
+after(() => server.close());
+const { listPlatformStats, loadAwardTables } = await server.ssrLoadModule('/src/lib/awards.ts');
+const { normalizePlatforms } = await server.ssrLoadModule('/src/lib/platforms.ts');
+
+const columns = [
+	'year', 'ceremony', 'category', 'nominee', 'associated_games',
+	'first_release_date', 'first_release_platforms', 'winner', 'winner_status'
+];
+const table = (rows) => ({ name: 'games.csv', columns, rows, errors: [] });
+
+test('counts distinct game nominations and wins on each first-release platform', () => {
+	const stats = listPlatformStats([
+		table([
+			['2024', 'Awards', 'Best game', 'Alpha', 'Alpha', 'Alpha: 2024', 'Alpha: PC, Console, PC', 'Alpha', 'awarded'],
+			['2024', 'Awards', 'Best game', 'Alpha', 'Alpha', '', '', 'Alpha', 'awarded'],
+			['2024', 'Awards', 'Best music', 'Alpha', 'Alpha', '', '', 'Beta', 'awarded'],
+			['2024', 'Awards', 'Best game', 'Beta', 'Beta', '', '', 'Alpha', 'awarded'],
+			['2025', 'Awards', 'Best game', 'Beta', 'Beta', '', 'Beta: Console', 'Beta', 'pending'],
+			['2024', 'Awards', 'Best duo', 'Alpha and Beta', 'Alpha; Beta', '', 'Alpha: PC | Beta: Console', 'Alpha and Beta', 'awarded'],
+			['2024', 'Awards', 'Technology', 'Console', '', '', '', 'Console', 'awarded']
+		]),
+		{ name: 'people.csv', columns, errors: [], rows: [
+			['2024', 'Awards', 'Best person', 'Person', 'Alpha', '', 'Alpha: PC', 'Person', 'awarded']
+		] }
+	]);
+	assert.deepEqual(stats, [
+		{ platform: 'Console', games: 2, nominations: 6, wins: 3 },
+		{ platform: 'PC', games: 1, nominations: 3, wins: 2 }
+	]);
+});
+
+test('groups games with no recorded platform separately', () => {
+	assert.deepEqual(listPlatformStats([table([
+		['2024', 'Awards', 'Best game', 'Unknown game', 'Unknown game', '', '', 'Unknown game', 'awarded']
+	])]), [{ platform: null, games: 1, nominations: 1, wins: 1 }]);
+});
+
+test('surfaces CSV parse errors', () => {
+	assert.throws(() => listPlatformStats([{ ...table([]), errors: ['bad CSV'] }]), /bad CSV/);
+});
+
+test('merges Mega Drive and Genesis aliases without duplicate platforms', () => {
+	assert.deepEqual(
+		normalizePlatforms('Mega Drive/Genesis, Mega Drive, Genesis, Sega Genesis, Sega Mega Drive'),
+		['Mega Drive/Genesis']
+	);
+	const stats = listPlatformStats([table([
+		['1994', 'Awards', 'Game', 'Game', 'Game', '', 'Game: Mega Drive, Genesis', 'Game', 'awarded']
+	])]);
+	assert.deepEqual(stats, [{ platform: 'Mega Drive/Genesis', games: 1, nominations: 1, wins: 1 }]);
+});
+
+test('merges Mobile game with Mobile', () => {
+	assert.deepEqual(normalizePlatforms('Mobile game, Mobile'), ['Mobile']);
+});
+
+test('parses Pokémon Y and the Mortal Kombat DLC as their actual games', () => {
+	const games = loadAwardTables().find(({ name }) => name === 'geoff-keighley-awards.csv');
+	assert.ok(games);
+	assert.deepEqual(games.errors, []);
+	const nomineeIndex = games.columns.indexOf('nominee');
+	const associatedGamesIndex = games.columns.indexOf('associated_games');
+	const rows = games.rows.filter((row) =>
+		['Pokémon X/Y', 'Mortal Kombat: Freddy Krueger'].includes(row[nomineeIndex])
+	);
+	assert.equal(rows.length, 3);
+	assert.ok(rows.some((row) => row[associatedGamesIndex] === 'Pokémon X; Pokémon Y'));
+	assert.ok(rows.some((row) => row[associatedGamesIndex] === 'Mortal Kombat (2011)'));
+	const stats = listPlatformStats([{ ...games, rows }]);
+	assert.ok(!stats.some(({ platform }) => platform === null));
+	assert.equal(stats.find(({ platform }) => platform === 'Nintendo 3DS')?.games, 2);
+	assert.equal(stats.find(({ platform }) => platform === 'PlayStation 3')?.games, 1);
+});
