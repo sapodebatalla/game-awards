@@ -90,3 +90,40 @@ test('merges Faker name variants into one candidate with correct totals', () => 
 	assert.equal(faker.nominations.length, 7);
 	assert.equal(faker.winCount, 3);
 });
+
+test('exposes candidate types and associated games in award data and profiles', () => {
+	const tables = loadAwardTables();
+	const games = tables.find(({ name }) => name === 'geoff-keighley-awards.csv');
+	assert.ok(games);
+
+	const nomineeIndex = games.columns.indexOf('nominee');
+	const typeIndex = games.columns.indexOf('candidate_type');
+	const gameIndex = games.columns.indexOf('associated_games');
+	assert.ok(typeIndex >= 0);
+
+	const performer = games.rows.find((row) =>
+		row[nomineeIndex].startsWith('Jenna Jameson, Grand Theft Auto: Vice City')
+	);
+	assert.ok(performer);
+	assert.equal(performer[typeIndex], 'Performer');
+	assert.equal(performer[gameIndex], 'Grand Theft Auto: Vice City');
+	const voicePerformer = games.rows.find((row) =>
+		row[nomineeIndex].startsWith('Ray Liotta, Grand Theft Auto: Vice City')
+	);
+	assert.ok(voicePerformer);
+	assert.equal(voicePerformer[typeIndex], 'Performer');
+
+	const soundtrack = games.rows.find((row) => row[nomineeIndex] === 'Doom Eternal – Mick Gordon');
+	assert.ok(soundtrack);
+	assert.equal(soundtrack[typeIndex], 'Soundtrack');
+
+	const profiles = listCandidateDetails(tables);
+	assert.equal(
+		profiles.find(({ name }) => name === 'Jenna Jameson, Grand Theft Auto: Vice City')?.kind,
+		'Performer'
+	);
+	assert.deepEqual(
+		profiles.find(({ name }) => name === 'Doom Eternal – Mick Gordon')?.associatedGames,
+		['Doom Eternal']
+	);
+});

@@ -26,6 +26,12 @@ pages combine every awards CSV, while the games page only counts wins from the
 main games CSV, so a team's, person's, or adaptation's award is never credited
 to the game it is associated with.
 
+The full-data view adds a derived `candidate_type` column to award tables.
+Game-table entries are identified as games, soundtracks, or performers based
+on their award category and associated game; other award tables use their
+candidate type from the table they belong to. The `associated_games` column
+shows the related game or games where the source data provides them.
+
 **By platform** counts each game's nominations and wins on every platform listed
 for its first release. Wins are included in nominations; simultaneous launches
 count on each platform, so platform totals overlap. Games without a recorded

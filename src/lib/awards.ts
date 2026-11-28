@@ -101,11 +101,21 @@ export function loadAwardTables(): CsvTable[] {
 				header[index]?.trim() || `Column ${index + 1}`
 			);
 
-			return {
+			const table: CsvTable = {
 				name,
 				columns,
 				rows,
 				errors: result.errors.map((error) => error.message)
+			};
+			if (!isAwardsTable(table)) return table;
+
+			return {
+				...table,
+				columns: [...columns, 'candidate_type'],
+				rows: rows.map((row) => {
+					const paddedRow = Array.from({ length: columns.length }, (_, index) => row[index] ?? '');
+					return [...paddedRow, candidateKind(table, paddedRow)];
+				})
 			};
 		});
 }
@@ -367,6 +377,31 @@ function nonGameKind(tableName: string): string {
 	);
 }
 
+function candidateKind(table: CsvTable, row: string[]): string {
+	const columnIndex = (name: string) =>
+		table.columns.findIndex((column) => column.toLowerCase() === name);
+	const category = row[columnIndex('category')]?.toLowerCase() ?? '';
+
+	if (columnIndex('first_release_date') < 0) return nonGameKind(table.name);
+
+	const nominee = row[columnIndex('nominee')]?.trim() ?? '';
+	const associatedGames = row[columnIndex('associated_games')]?.trim() ?? '';
+	if (
+		/(performance|voice|actor|actress)/.test(category) &&
+		associatedGames &&
+		nominee !== associatedGames
+	) {
+		return 'Performer';
+	}
+	if (
+		/(score|soundtrack|music)/.test(category) &&
+		!/music game/.test(category)
+	) {
+		return 'Soundtrack';
+	}
+	return 'Game';
+}
+
 function nonGameIdentity(kind: string, nominee: string): { key: string; name: string } {
 	const name =
 		kind === 'Person' || kind === 'Esports player'
@@ -550,7 +585,7 @@ export function candidateSlug(name: string): string {
 export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 	type Entry = {
 		name: string;
-		kind: string;
+		kinds: Set<string>;
 		nominations: CandidateNomination[];
 		seenNominations: Set<string>;
 		associatedGames: Set<string>;
@@ -560,9 +595,10 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 	};
 
 	const candidates = new Map<string, Entry>();
+	const gamesTable = findGamesTable(tables);
 
 	for (const table of findAwardsTables(tables)) {
-		const kind = table === findGamesTable(tables) ? 'Game' : nonGameKind(table.name);
+		const isGameTable = table === gamesTable;
 		const columnIndex = (name: string) =>
 			table.columns.findIndex((column) => column.toLowerCase() === name);
 		const yearIndex = columnIndex('year');
@@ -573,6 +609,7 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 		const winnerIndex = columnIndex('winner');
 		const statusIndex = columnIndex('winner_status');
 		const awardSourceIndex = columnIndex('award_source');
+		const kindIndex = columnIndex('candidate_type');
 		const releaseDateIndex = columnIndex('first_release_date');
 		const releasePlatformsIndex = columnIndex('first_release_platforms');
 		const platformSourcesIndex = columnIndex('platform_sources');
@@ -584,12 +621,13 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 			const category = row[categoryIndex]?.trim();
 			if (!name || !year || !category) continue;
 
+			const kind = row[kindIndex]?.trim() || candidateKind(table, row);
 			const key = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 			let entry = candidates.get(key);
 			if (!entry) {
 				entry = {
 					name,
-					kind,
+					kinds: new Set(),
 					nominations: [],
 					seenNominations: new Set(),
 					associatedGames: new Set(),
@@ -599,6 +637,7 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 				};
 				candidates.set(key, entry);
 			}
+			entry.kinds.add(kind);
 
 			const winner = row[winnerIndex]?.trim();
 			const status = row[statusIndex]?.trim();
@@ -620,7 +659,7 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 				if (gameName && gameName !== name) entry.associatedGames.add(gameName);
 			}
 
-			if (kind === 'Game') {
+			if (isGameTable) {
 				const gameNames = (row[associatedGamesIndex]?.trim() ?? '')
 					.split(';')
 					.map((game) => game.trim())
@@ -631,7 +670,7 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 					if (!gameEntry) {
 						gameEntry = {
 							name: gameName,
-							kind: 'Game',
+							kinds: new Set(['Game']),
 							nominations: [],
 							seenNominations: new Set(),
 							associatedGames: new Set(),
@@ -641,6 +680,7 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 						};
 						candidates.set(gameKey, gameEntry);
 					}
+					gameEntry.kinds.add('Game');
 
 					const gameNominationKey = `${year}\u0000${ceremony}\u0000${category}\u0000${isWinner}`;
 					if (!gameEntry.seenNominations.has(gameNominationKey)) {
@@ -676,7 +716,7 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 				}
 			}
 
-			if (kind === 'Game') {
+			if (isGameTable) {
 				for (const game of (row[associatedGamesIndex]?.trim() ?? '').split(';').map((game) => game.trim()).filter(Boolean)) {
 					const date = normalizeReleaseDate(perGameValue(row[releaseDateIndex], game));
 					if (date) entry.releaseDates.set(game, date);
@@ -709,7 +749,7 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 		const detail: CandidateDetail = {
 			name: entry.name,
 			slug: candidateSlug(entry.name),
-			kind: entry.kind,
+			kind: Array.from(entry.kinds).sort((a, b) => a.localeCompare(b)).join(' / '),
 			isWinner: winCount > 0,
 			winCount,
 			nominations,
