@@ -60,10 +60,22 @@
 				{:else}
 					<PlatformIcon platform="Unknown platform" />
 				{/if}
-				<span class="win-badge">
-					🏆 {data.candidate.winCount}
-					<small>{data.candidate.winCount === 1 ? 'win' : 'wins'}</small>
-				</span>
+				<div class="badges">
+					{#if data.candidate.winCount > 0}
+						<span
+							class="win-badge"
+							aria-label="{data.candidate.winCount} {data.candidate.winCount === 1 ? 'win' : 'wins'}"
+						>
+							<span aria-hidden="true">🏆</span> {data.candidate.winCount}
+						</span>
+					{/if}
+					<span
+						class="nomination-badge"
+						aria-label="{data.candidate.nominations.length} {data.candidate.nominations.length === 1 ? 'nomination' : 'nominations'}"
+					>
+						<span aria-hidden="true">🎗️</span> {data.candidate.nominations.length}
+					</span>
+				</div>
 			</div>
 			<h2>Profile</h2>
 			<dl>
@@ -226,22 +238,34 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 0.75rem;
 		margin-bottom: 1.2rem;
 	}
 
-	.win-badge {
-		padding: 0.35rem 0.65rem;
-		border-radius: 0.6rem;
-		background: #fff2dd;
-		color: #a86a14;
-		font-size: 0.78rem;
-		font-weight: 750;
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: end;
+		gap: 0.4rem;
 	}
 
-	.win-badge small {
-		margin-left: 0.25rem;
-		color: #c49a56;
-		font-size: 0.62rem;
+	.win-badge,
+	.nomination-badge {
+		padding: 0.35rem 0.65rem;
+		border-radius: 0.6rem;
+		font-size: 0.78rem;
+		font-weight: 750;
+		white-space: nowrap;
+	}
+
+	.win-badge {
+		background: #fff2dd;
+		color: #a86a14;
+	}
+
+	.nomination-badge {
+		background: #f0edfc;
+		color: #5b42c2;
 	}
 
 	dl {

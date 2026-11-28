@@ -50,16 +50,28 @@
 				<article class="candidate-card">
 					<div class="card-top">
 						<span class="kind">{candidate.kind}</span>
-						<span class="win-badge">🏆 {candidate.winCount} {candidate.winCount === 1 ? 'win' : 'wins'}</span>
+						<div class="badges">
+							{#if candidate.winCount > 0}
+								<span
+									class="win-badge"
+									aria-label="{candidate.winCount} {candidate.winCount === 1 ? 'win' : 'wins'}"
+								>
+									<span aria-hidden="true">🏆</span> {candidate.winCount}
+								</span>
+							{/if}
+							<span
+								class="nomination-badge"
+								aria-label="{candidate.nominationCount} {candidate.nominationCount === 1 ? 'nomination' : 'nominations'}"
+							>
+								<span aria-hidden="true">🎗️</span> {candidate.nominationCount}
+							</span>
+						</div>
 					</div>
 					<h2>
 						<a href={resolve('/candidates/[candidate]', { candidate: candidate.slug })}>
 							{candidate.name}
 						</a>
 					</h2>
-					<p class="nominations">
-						{candidate.nominationCount} {candidate.nominationCount === 1 ? 'nomination' : 'nominations'}
-					</p>
 				</article>
 			{/each}
 		</section>
@@ -184,6 +196,13 @@
 		margin-bottom: 1rem;
 	}
 
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: end;
+		gap: 0.4rem;
+	}
+
 	.kind {
 		color: #8774dd;
 		font-size: 0.68rem;
@@ -192,14 +211,23 @@
 		text-transform: uppercase;
 	}
 
-	.win-badge {
+	.win-badge,
+	.nomination-badge {
 		padding: 0.3rem 0.6rem;
 		border-radius: 0.6rem;
-		background: #fff2dd;
-		color: #a86a14;
 		font-size: 0.7rem;
 		font-weight: 750;
 		white-space: nowrap;
+	}
+
+	.win-badge {
+		background: #fff2dd;
+		color: #a86a14;
+	}
+
+	.nomination-badge {
+		background: #f0edfc;
+		color: #5b42c2;
 	}
 
 	h2 {
@@ -213,13 +241,9 @@
 		text-underline-offset: 0.15em;
 	}
 
-	.nominations, .empty-state {
+	.empty-state {
 		color: #898694;
 		font-size: 0.75rem;
-	}
-
-	.nominations {
-		margin: 0.45rem 0 0;
 	}
 
 	@media (max-width: 760px) {

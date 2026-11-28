@@ -92,10 +92,20 @@
 									<span aria-hidden="true">{kindIcon(winner.kind)}</span>
 									{winner.kind}
 								</span>
-								<span class="win-badge">
-									🏆 {winner.wins}
-									<small>{winner.wins === 1 ? 'win' : 'wins'}</small>
-								</span>
+								<div class="card-badges">
+									<span
+										class="win-badge"
+										aria-label="{winner.wins} {winner.wins === 1 ? 'win' : 'wins'}"
+									>
+										<span aria-hidden="true">🏆</span> {winner.wins}
+									</span>
+									<span
+										class="nomination-badge"
+										aria-label="{winner.nominationCount} {winner.nominationCount === 1 ? 'nomination' : 'nominations'}"
+									>
+										<span aria-hidden="true">🎗️</span> {winner.nominationCount}
+									</span>
+								</div>
 							</header>
 							<p class="winner-rank">#{String(index + 1).padStart(2, '0')}</p>
 							<h3>
@@ -257,6 +267,13 @@
 		margin-bottom: 0.9rem;
 	}
 
+	.card-badges {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: end;
+		gap: 0.4rem;
+	}
+
 	.kind-badge {
 		display: inline-flex;
 		align-items: center;
@@ -284,10 +301,17 @@
 		white-space: nowrap;
 	}
 
-	.win-badge small {
-		color: #c49a56;
-		font-size: 0.62rem;
-		font-weight: 600;
+	.nomination-badge {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.3rem;
+		padding: 0.3rem 0.6rem;
+		border-radius: 0.6rem;
+		background: #f0edfc;
+		color: #5b42c2;
+		font-size: 0.78rem;
+		font-weight: 750;
+		white-space: nowrap;
 	}
 
 	.winner-rank {
