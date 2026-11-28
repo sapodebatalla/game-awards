@@ -26,6 +26,13 @@ pages combine every awards CSV, while the games page only counts wins from the
 main games CSV, so a team's, person's, or adaptation's award is never credited
 to the game it is associated with.
 
+**By platform** counts each game's nominations and wins on every platform listed
+for its first release. Wins are included in nominations; simultaneous launches
+count on each platform, so platform totals overlap. Games without a recorded
+first-release platform appear under Unknown platform. Non-game award tables and
+entries without an associated game are excluded. Platform names are shown as
+recorded in the source data.
+
 CSV files are bundled when the app is built, so rebuild and redeploy after
 changing or adding files. The dev server picks up edits; restart it if a newly
 added or removed file is not detected.
