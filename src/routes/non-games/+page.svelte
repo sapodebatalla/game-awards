@@ -99,7 +99,7 @@
 							</header>
 							<p class="winner-rank">#{String(index + 1).padStart(2, '0')}</p>
 							<h3>
-								<a class="name-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(winner.name) })}>
+								<a class="name-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(winner.candidateName) })}>
 									{winner.name}
 								</a>
 							</h3>

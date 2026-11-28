@@ -46,6 +46,7 @@ export type GameCard = {
 
 export type NonGameCard = {
 	name: string;
+	candidateName: string;
 	kind: string;
 	wins: number;
 	categories: GameCategoryWin[];
@@ -344,6 +345,7 @@ export function listWinningNonGames(tables: CsvTable[]): NonGameCard[] {
 			if (!entry) {
 				entry = {
 					name: identity.name,
+					candidateName: nominee,
 					kind,
 					wins: 0,
 					categories: [],
@@ -630,7 +632,7 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 		}
 	}
 
-	return Array.from(candidates.values(), (entry) => {
+	const details = Array.from(candidates.values(), (entry) => {
 		const nominations = entry.nominations.sort(
 			(a, b) => Number(b.year) - Number(a.year) || a.category.localeCompare(b.category)
 		);
@@ -659,6 +661,14 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 		};
 		return detail;
 	}).sort((a, b) => b.winCount - a.winCount || a.name.localeCompare(b.name));
+
+	const slugCounts = new Map<string, number>();
+	for (const detail of details) {
+		const count = (slugCounts.get(detail.slug) ?? 0) + 1;
+		slugCounts.set(detail.slug, count);
+		if (count > 1) detail.slug += `--${count}`;
+	}
+	return details;
 }
 
 export function getCandidateDetail(tables: CsvTable[], slug: string): CandidateDetail | null {

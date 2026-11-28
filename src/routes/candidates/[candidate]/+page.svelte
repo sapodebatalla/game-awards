@@ -1,9 +1,22 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { afterNavigate } from '$app/navigation';
 	import PlatformIcon from '#lib/PlatformIcon.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	let canGoBack = $state(false);
+
+	afterNavigate(({ from, type }) => {
+		canGoBack = from !== null && (type === 'link' || type === 'goto');
+	});
+
+	function goBack(event: MouseEvent) {
+		if (canGoBack && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+			event.preventDefault();
+			history.back();
+		}
+	}
 
 	const MONTHS = [
 		'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -29,7 +42,9 @@
 
 <main>
 	<div class="page-heading">
-		<a class="back-link" href={resolve('/by-year')}>← By year</a>
+		<a class="back-link" href={resolve('/candidates')} onclick={goBack}>
+			← {canGoBack ? 'Back' : 'Candidates'}
+		</a>
 		<p class="eyebrow">{data.candidate.kind.toUpperCase()}</p>
 		<h1>{data.candidate.name}<span>.</span></h1>
 		<p class="description">

@@ -14,6 +14,10 @@ Open the address printed by Vite to see the awards overview. Choose **See full
 data** to search and browse the complete CSV table. Add more `.csv` files
 directly to `data`; the first row supplies the table headings.
 
+Choose **Candidates** to search all nominees and open their awards histories.
+Candidate detail pages return to the previous in-app page when available, or
+to the candidates list when opened directly.
+
 Game nominations live in `data/geoff-keighley-awards.csv`. Awards given to
 non-game nominees — esports teams, players and events, studios, people from
 the gaming community, publications, and film/TV adaptations — are kept in the
