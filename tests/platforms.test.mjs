@@ -8,7 +8,8 @@ const server = await createServer({
 	server: { middlewareMode: true }
 });
 after(() => server.close());
-const { listPlatformStats, loadAwardTables } = await server.ssrLoadModule('/src/lib/awards.ts');
+const { listCandidateDetails, listPlatformStats, loadAwardTables } =
+	await server.ssrLoadModule('/src/lib/awards.ts');
 const { normalizePlatforms } = await server.ssrLoadModule('/src/lib/platforms.ts');
 
 const columns = [
@@ -79,4 +80,13 @@ test('parses Pokémon Y and the Mortal Kombat DLC as their actual games', () => 
 	assert.ok(!stats.some(({ platform }) => platform === null));
 	assert.equal(stats.find(({ platform }) => platform === 'Nintendo 3DS')?.games, 2);
 	assert.equal(stats.find(({ platform }) => platform === 'PlayStation 3')?.games, 1);
+});
+
+test('merges Faker name variants into one candidate with correct totals', () => {
+	const faker = listCandidateDetails(loadAwardTables()).find(
+		({ name }) => name === 'Lee "Faker" Sang-hyeok'
+	);
+	assert.ok(faker);
+	assert.equal(faker.nominations.length, 7);
+	assert.equal(faker.winCount, 3);
 });
