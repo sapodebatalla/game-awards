@@ -18,6 +18,10 @@ Choose **Candidates** to search all nominees and open their awards histories.
 Candidate detail pages return to the previous in-app page when available, or
 to the candidates list when opened directly.
 
+Search from the homepage for candidates, award categories, or years. Suggestions
+link directly to detail pages; choose **See all results** or submit the search
+to browse every match. Search matches names without regard to case or accents.
+
 Choose **Winners by category** to browse each award category's winners, with
 the Game of the Year category first and results ordered newest to oldest.
 Select a category there or on a year page to see its nominees and winners,

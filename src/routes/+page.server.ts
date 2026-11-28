@@ -1,5 +1,7 @@
 import { loadAwardTables, summarizeAwards } from '#lib/awards.js';
+import { createSearchIndex } from '#lib/services/search-index.js';
 
 export function load() {
-	return { overview: summarizeAwards(loadAwardTables()) };
+	const tables = loadAwardTables();
+	return { overview: summarizeAwards(tables), searchIndex: createSearchIndex(tables) };
 }
