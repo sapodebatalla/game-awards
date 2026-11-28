@@ -18,6 +18,9 @@ Choose **Candidates** to search all nominees and open their awards histories.
 Candidate detail pages return to the previous in-app page when available, or
 to the candidates list when opened directly.
 
+Choose **Winners by category** to browse each award category's winners, with
+the Game of the Year category first and results ordered newest to oldest.
+
 Game nominations live in `data/geoff-keighley-awards.csv`. Awards given to
 non-game nominees — esports teams, players and events, studios, people from
 the gaming community, publications, and film/TV adaptations — are kept in the

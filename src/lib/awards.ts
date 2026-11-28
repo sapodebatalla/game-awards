@@ -30,6 +30,18 @@ export type YearCategory = {
 	nominees: YearNominee[];
 };
 
+export type CategoryWinner = {
+	year: string;
+	ceremony: string;
+	name: string;
+};
+
+export type AwardCategoryWinners = {
+	category: string;
+	winners: CategoryWinner[];
+	gameCount: number;
+};
+
 export type GameCategoryWin = {
 	year: string;
 	ceremony: string;
@@ -216,6 +228,64 @@ export function listAwardYears(tables: CsvTable[]): string[] {
 	}
 
 	return Array.from(years).sort((a, b) => Number(b) - Number(a));
+}
+
+export function listAwardWinnersByCategory(tables: CsvTable[]): AwardCategoryWinners[] {
+	const gamesTable = findGamesTable(tables);
+	const categories = new Map<
+		string,
+		{ winners: Map<string, CategoryWinner>; games: Set<string> }
+	>();
+	for (const table of findAwardsTables(tables)) {
+		const columnIndex = (name: string) =>
+			table.columns.findIndex((column) => column.toLowerCase() === name);
+		const yearIndex = columnIndex('year');
+		const ceremonyIndex = columnIndex('ceremony');
+		const categoryIndex = columnIndex('category');
+		const nomineeIndex = columnIndex('nominee');
+		const winnerIndex = columnIndex('winner');
+		const statusIndex = columnIndex('winner_status');
+		const candidateTypeIndex = columnIndex('candidate_type');
+
+		for (const row of table.rows) {
+			const year = row[yearIndex]?.trim();
+			const ceremony = row[ceremonyIndex]?.trim() ?? '';
+			const category = row[categoryIndex]?.trim();
+			const winner = row[winnerIndex]?.trim();
+			if (!year || !category || !winner || row[statusIndex]?.trim() === 'pending') continue;
+
+			let categoryWinners = categories.get(category);
+			if (!categoryWinners) {
+				categoryWinners = { winners: new Map(), games: new Set() };
+				categories.set(category, categoryWinners);
+			}
+
+			const key = `${year}\u0000${ceremony}\u0000${winner}`;
+			if (!categoryWinners.winners.has(key)) {
+				categoryWinners.winners.set(key, { year, ceremony, name: winner });
+			}
+			if (
+				table === gamesTable &&
+				row[nomineeIndex]?.trim() === winner &&
+				row[candidateTypeIndex]?.trim() === 'Game'
+			) {
+				categoryWinners.games.add(winner);
+			}
+		}
+	}
+
+	return Array.from(categories, ([category, { winners, games }]) => ({
+		category,
+		gameCount: games.size,
+		winners: Array.from(winners.values()).sort(
+			(a, b) => Number(b.year) - Number(a.year) || a.ceremony.localeCompare(b.ceremony)
+		)
+	})).sort((a, b) => {
+		const aIsGameOfTheYear = a.category.toLowerCase() === 'game of the year';
+		const bIsGameOfTheYear = b.category.toLowerCase() === 'game of the year';
+		if (aIsGameOfTheYear !== bIsGameOfTheYear) return aIsGameOfTheYear ? -1 : 1;
+		return b.gameCount - a.gameCount || a.category.localeCompare(b.category);
+	});
 }
 
 export function getAwardsForYear(tables: CsvTable[], year: string): YearCategory[] {
