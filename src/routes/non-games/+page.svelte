@@ -116,10 +116,6 @@
 		{/each}
 	{/if}
 
-	<footer>
-		<a href={resolve('/')}>← Back to overview</a>
-		<span>Game Awards archive</span>
-	</footer>
 </main>
 
 <style>
@@ -134,8 +130,7 @@
 		margin: 0 0 2rem;
 	}
 
-	.back-link,
-	footer a {
+	.back-link {
 		color: #5b42c2;
 		font-size: 0.78rem;
 		font-weight: 700;
@@ -147,8 +142,7 @@
 		margin-bottom: 1.8rem;
 	}
 
-	.back-link:hover,
-	footer a:hover {
+	.back-link:hover {
 		text-decoration: underline;
 	}
 
@@ -331,16 +325,6 @@
 		background: #fff;
 		color: #777383;
 		font-size: 0.85rem;
-	}
-
-	footer {
-		display: flex;
-		justify-content: space-between;
-		margin-top: 2.5rem;
-		padding: 1.5rem 0 2rem;
-		border-top: 1px solid #e8e5de;
-		color: #918d99;
-		font-size: 0.72rem;
 	}
 
 	@media (max-width: 760px) {

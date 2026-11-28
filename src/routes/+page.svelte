@@ -152,10 +152,6 @@
 		</section>
 	{/if}
 
-	<footer>
-		<span>Made for the love of games.</span>
-		<a href={resolve('/data')}>See full data <span aria-hidden="true">↗</span></a>
-	</footer>
 </main>
 
 <style>
@@ -624,21 +620,6 @@
 
 	.error {
 		color: #9c2c2c;
-	}
-
-	footer {
-		display: flex;
-		justify-content: space-between;
-		padding: 1.5rem 0 2rem;
-		border-top: 1px solid #e8e5de;
-		color: #918d99;
-		font-size: 0.72rem;
-	}
-
-	footer a {
-		color: #5b42c2;
-		font-weight: 700;
-		text-decoration: none;
 	}
 
 	@media (max-width: 760px) {

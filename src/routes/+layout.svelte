@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import favicon from '#lib/assets/favicon.svg';
+	import Footer from '#lib/Footer.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -26,6 +27,7 @@
 	</header>
 
 	{@render children()}
+	<Footer />
 </div>
 
 <style>
