@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { candidateSlug } from '#lib/awards.js';
 	import PlatformIcon from '#lib/PlatformIcon.svelte';
 	import type { PageProps } from './$types';
 
@@ -63,7 +64,11 @@
 						</span>
 					</header>
 					<p class="game-rank">#{String(index + 1).padStart(2, '0')}</p>
-					<h3>{game.name}</h3>
+					<h3>
+						<a class="name-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(game.name) })}>
+							{game.name}
+						</a>
+					</h3>
 					<p class="release-line">
 						{formatRelease(game.releaseDate)}
 						{#if game.releasePlatforms.length > 0}
@@ -110,7 +115,11 @@
 									<small>{game.wins === 1 ? 'win' : 'wins'}</small>
 								</span>
 							</header>
-							<h3>{game.name}</h3>
+							<h3>
+								<a class="name-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(game.name) })}>
+									{game.name}
+								</a>
+							</h3>
 							<p class="release-line">
 								{formatRelease(game.releaseDate)}
 								{#if game.releasePlatforms.length > 0}
@@ -202,6 +211,16 @@
 		font-size: 1.05rem;
 		letter-spacing: -0.03em;
 		line-height: 1.3;
+	}
+
+	.name-link {
+		text-decoration: none;
+	}
+
+	.name-link:hover,
+	.name-link:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
 	}
 
 	.description {

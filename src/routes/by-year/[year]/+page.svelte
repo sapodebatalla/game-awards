@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { candidateSlug } from '#lib/awards.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -67,11 +68,15 @@
 									<li class:winner={nominee.isWinner}>
 										{#if nominee.isWinner}
 											<span class="winner-icon" aria-hidden="true">🏆</span>
-											<strong>{nominee.name}</strong>
+											<a class="nominee-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(nominee.name) })}>
+												<strong>{nominee.name}</strong>
+											</a>
 											<span class="visually-hidden">(winner)</span>
 										{:else}
 											<span class="nominee-dot" aria-hidden="true"></span>
-											<span>{nominee.name}</span>
+											<a class="nominee-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(nominee.name) })}>
+												{nominee.name}
+											</a>
 										{/if}
 									</li>
 								{/each}
@@ -270,6 +275,17 @@
 
 	.nominee-list strong {
 		font-weight: 750;
+	}
+
+	.nominee-link {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.nominee-link:hover,
+	.nominee-link:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
 	}
 
 	.winner-icon {

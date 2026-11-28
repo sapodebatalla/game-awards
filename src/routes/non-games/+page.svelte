@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { candidateSlug } from '#lib/awards.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -97,7 +98,11 @@
 								</span>
 							</header>
 							<p class="winner-rank">#{String(index + 1).padStart(2, '0')}</p>
-							<h3>{winner.name}</h3>
+							<h3>
+								<a class="name-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(winner.name) })}>
+									{winner.name}
+								</a>
+							</h3>
 							{#if winner.associatedGames.length > 0}
 								<p class="games-line">{winner.associatedGames.join(' · ')}</p>
 							{/if}
@@ -182,6 +187,16 @@
 		font-size: 1.05rem;
 		letter-spacing: -0.03em;
 		line-height: 1.3;
+	}
+
+	.name-link {
+		text-decoration: none;
+	}
+
+	.name-link:hover,
+	.name-link:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
 	}
 
 	.kind-icon {
