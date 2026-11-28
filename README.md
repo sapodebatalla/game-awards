@@ -20,6 +20,8 @@ to the candidates list when opened directly.
 
 Choose **Winners by category** to browse each award category's winners, with
 the Game of the Year category first and results ordered newest to oldest.
+Select a category there or on a year page to see its nominees and winners,
+grouped by year and ceremony. Pending awards have no winner highlighted.
 
 Game nominations live in `data/geoff-keighley-awards.csv`. Awards given to
 non-game nominees — esports teams, players and events, studios, people from

@@ -2,12 +2,16 @@
 	import { resolve } from '$app/paths';
 	import { candidateSlug, type YearCategory } from '#lib/awards.js';
 
-	let { category }: { category: YearCategory } = $props();
+	let { category, categorySlug }: { category: YearCategory; categorySlug: string } = $props();
 </script>
 
 <article class="category-card">
 	<p class="eyebrow">{category.ceremony}</p>
-	<h3>{category.category}</h3>
+	<h3>
+		<a class="category-link" href={resolve('/categories/[category]', { category: categorySlug })}>
+			{category.category}
+		</a>
+	</h3>
 	<ul class="nominee-list">
 		{#each category.nominees as nominee}
 			<li class:winner={nominee.isWinner}>
@@ -61,6 +65,17 @@
 		font-size: 1rem;
 		font-weight: 750;
 		letter-spacing: -0.03em;
+	}
+
+	.category-link {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.category-link:hover,
+	.category-link:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
 	}
 
 	.nominee-list {

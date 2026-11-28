@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { getAwardsForYear, listAwardYears, loadAwardTables } from '#lib/awards.js';
+import { getAwardsForYear, listAwardCategoryDetails, listAwardYears, loadAwardTables } from '#lib/awards.js';
 import type { EntryGenerator, PageServerLoad } from './$types';
 
 export const entries: EntryGenerator = () =>
@@ -13,6 +13,9 @@ export const load: PageServerLoad = ({ params }) => {
 	return {
 		year: params.year,
 		years,
-		categories: getAwardsForYear(tables, params.year)
+		categories: getAwardsForYear(tables, params.year),
+		categorySlugs: Object.fromEntries(
+			listAwardCategoryDetails(tables).map(({ category, slug }) => [category, slug])
+		)
 	};
 };

@@ -42,6 +42,12 @@ export type AwardCategoryWinners = {
 	gameCount: number;
 };
 
+export type AwardCategoryDetail = {
+	category: string;
+	slug: string;
+	results: { year: string; ceremony: string; nominees: YearNominee[] }[];
+};
+
 export type GameCategoryWin = {
 	year: string;
 	ceremony: string;
@@ -324,6 +330,86 @@ export function getAwardsForYear(tables: CsvTable[], year: string): YearCategory
 	}
 
 	return Array.from(categories.values());
+}
+
+export function listAwardCategoryDetails(tables: CsvTable[]): AwardCategoryDetail[] {
+	type Result = {
+		year: string;
+		ceremony: string;
+		nominees: Map<string, YearNominee>;
+		winners: Set<string>;
+	};
+	const categories = new Map<string, Map<string, Result>>();
+	for (const table of findAwardsTables(tables)) {
+		const columnIndex = (name: string) =>
+			table.columns.findIndex((column) => column.toLowerCase() === name);
+		const yearIndex = columnIndex('year');
+		const ceremonyIndex = columnIndex('ceremony');
+		const categoryIndex = columnIndex('category');
+		const nomineeIndex = columnIndex('nominee');
+		const winnerIndex = columnIndex('winner');
+		const statusIndex = columnIndex('winner_status');
+
+		for (const row of table.rows) {
+			const year = row[yearIndex]?.trim();
+			const category = row[categoryIndex]?.trim();
+			if (!year || !category) continue;
+			const ceremony = row[ceremonyIndex]?.trim() ?? '';
+			let results = categories.get(category);
+			if (!results) {
+				results = new Map();
+				categories.set(category, results);
+			}
+			const key = `${year}\u0000${ceremony}`;
+			let result = results.get(key);
+			if (!result) {
+				result = { year, ceremony, nominees: new Map(), winners: new Set() };
+				results.set(key, result);
+			}
+			const nominee = row[nomineeIndex]?.trim();
+			if (nominee && !result.nominees.has(nominee)) {
+				result.nominees.set(nominee, { name: nominee, isWinner: false });
+			}
+			if (row[statusIndex]?.trim() !== 'pending') {
+				for (const winner of (row[winnerIndex] ?? '').split(';')) {
+					if (winner.trim()) result.winners.add(winner.trim());
+				}
+			}
+		}
+	}
+
+	const normalizeName = (name: string) =>
+		name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+	const slugCounts = new Map<string, number>();
+	return Array.from(categories, ([category, results]) => ({ category, results }))
+		.sort((a, b) => a.category.localeCompare(b.category))
+		.map(({ category, results }) => {
+			const baseSlug = candidateSlug(category);
+			const count = (slugCounts.get(baseSlug) ?? 0) + 1;
+			slugCounts.set(baseSlug, count);
+			return {
+				category,
+				slug: count > 1 ? `${baseSlug}--${count}` : baseSlug,
+				results: Array.from(results.values(), ({ year, ceremony, nominees, winners }) => {
+					for (const winner of winners) {
+						const matchingNominees = Array.from(nominees.values()).filter(
+							(nominee) => normalizeName(nominee.name) === normalizeName(winner)
+						);
+						if (matchingNominees.length) {
+							for (const nominee of matchingNominees) nominee.isWinner = true;
+						} else {
+							nominees.set(winner, { name: winner, isWinner: true });
+						}
+					}
+					return { year, ceremony, nominees: Array.from(nominees.values()) };
+				}).sort(
+					(a, b) =>
+						Number(b.year) - Number(a.year) ||
+						b.year.localeCompare(a.year) ||
+						a.ceremony.localeCompare(b.ceremony)
+				)
+			};
+		});
 }
 
 /**

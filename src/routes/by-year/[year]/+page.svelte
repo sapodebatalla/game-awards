@@ -60,7 +60,7 @@
 			{:else}
 				<div class="category-grid">
 					{#each data.categories as category}
-						<AwardCategoryCard {category} />
+						<AwardCategoryCard {category} categorySlug={data.categorySlugs[category.category]} />
 					{/each}
 				</div>
 			{/if}
