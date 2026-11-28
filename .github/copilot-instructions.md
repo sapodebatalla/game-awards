@@ -56,6 +56,7 @@ There is currently no test runner, test script, or lint script. Do not invent a 
 
 - Svelte 5 runes mode is enabled for project source in `vite.config.ts`; use `$props()`, `$state()`, and other runes rather than legacy Svelte reactive syntax. Generated dependencies under `node_modules` retain Svelte's default behavior.
 - Route files follow SvelteKit conventions: `+page.ts` supplies page data, `+layout.ts` supplies layout configuration, and `.svelte` files render routes.
+- After editing files, check whether their logic or UI can be refactored into reusable components or helpers, and refactor when appropriate without introducing unnecessary abstractions.
 - `#lib` is mapped to `src/lib` and `#lib/*` to descendants in `package.json`; use this alias for imports from `src/lib`.
 - Keep the app fully static. Do not introduce server endpoints or assume runtime filesystem/database access.
 - CSV files are bundled into the app. Rebuild after adding, removing, or changing them. Restart the dev server if Vite does not detect a newly added or removed CSV.

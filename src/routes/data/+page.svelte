@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import PageHeading from '#lib/components/PageHeading.svelte';
+	import SearchField from '#lib/components/SearchField.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,17 +22,14 @@
 </svelte:head>
 
 <main>
-	<div class="page-heading">
-		<a class="back-link" href={resolve('/')}>← Overview</a>
-		<p class="eyebrow">THE COMPLETE ARCHIVE</p>
-		<h1>See full data<span>.</span></h1>
-		<p class="description">
-			Every nomination and result in one place. Search across years, categories, nominees, and winners.
-		</p>
-	</div>
+	<PageHeading
+		eyebrow="THE COMPLETE ARCHIVE"
+		title="See full data"
+		description="Every nomination and result in one place. Search across years, categories, nominees, and winners."
+	/>
 
 	{#if data.tables.length === 0}
-		<p class="empty-state">No CSV files found. Add a file to the <code>data</code> folder and rebuild.</p>
+		<EmptyState message="No CSV files found. Add a file to the data folder and rebuild." />
 	{:else}
 		{#each data.tables as table, tableIndex}
 			<section class="data-section" aria-label={table.name}>
@@ -39,15 +39,7 @@
 						<h2>{table.name}</h2>
 					</div>
 					{#if table.errors.length === 0 && table.columns.length > 0}
-						<label class="search">
-							<span aria-hidden="true">⌕</span>
-							<input
-								bind:value={query}
-								type="search"
-								placeholder="Search the data"
-								aria-label="Search the data"
-							/>
-						</label>
+						<SearchField bind:value={query} label="Search the data" placeholder="Search the data" compact />
 					{/if}
 				</div>
 
@@ -97,27 +89,6 @@
 		padding: 2.5rem 1.5rem 0;
 	}
 
-	.page-heading {
-		max-width: 42rem;
-		margin: 0 0 2rem;
-	}
-
-	.back-link {
-		color: #5b42c2;
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-decoration: none;
-	}
-
-	.back-link {
-		display: inline-block;
-		margin-bottom: 1.8rem;
-	}
-
-	.back-link:hover {
-		text-decoration: underline;
-	}
-
 	.eyebrow {
 		margin: 0 0 0.45rem;
 		color: #8774dd;
@@ -126,7 +97,6 @@
 		letter-spacing: 0.15em;
 	}
 
-	h1,
 	h2 {
 		margin: 0;
 		color: #211d31;
@@ -134,25 +104,9 @@
 		letter-spacing: -0.06em;
 	}
 
-	h1 {
-		font-size: clamp(2.5rem, 6vw, 4rem);
-	}
-
-	h1 span {
-		color: #f4a33a;
-	}
-
 	h2 {
 		font-size: 1.15rem;
 		letter-spacing: -0.035em;
-	}
-
-	.description {
-		max-width: 34rem;
-		margin: 0.65rem 0 0;
-		color: #777383;
-		font-size: 0.9rem;
-		line-height: 1.6;
 	}
 
 	.data-section {
@@ -170,36 +124,6 @@
 		gap: 1rem;
 		padding: 1.25rem 1.4rem;
 		border-bottom: 1px solid #eeece7;
-	}
-
-	.search {
-		display: flex;
-		width: min(100%, 18rem);
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.6rem 0.75rem;
-		border: 1px solid #e8e5de;
-		border-radius: 0.65rem;
-		color: #8d8997;
-	}
-
-	.search:focus-within {
-		border-color: #9b8add;
-		box-shadow: 0 0 0 3px rgb(91 66 194 / 10%);
-	}
-
-	input {
-		width: 100%;
-		border: 0;
-		outline: 0;
-		background: transparent;
-		color: #211d31;
-		font: inherit;
-		font-size: 0.8rem;
-	}
-
-	input::placeholder {
-		color: #aaa6b1;
 	}
 
 	.result-count {
@@ -278,9 +202,6 @@
 			padding: 1rem;
 		}
 
-		.search {
-			width: 100%;
-		}
 
 		.result-count {
 			padding: 0.7rem 1rem;

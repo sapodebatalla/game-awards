@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { candidateSlug } from '#lib/awards.js';
-	import PlatformIcon from '#lib/PlatformIcon.svelte';
+	import PlatformIcon from '#lib/components/PlatformIcon.svelte';
+	import PageHeading from '#lib/components/PageHeading.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -32,22 +34,15 @@
 </svelte:head>
 
 <main>
-	<div class="page-heading">
-		<a class="back-link" href={resolve('/')}>← Overview</a>
-		<p class="eyebrow">THE WINNERS' CIRCLE</p>
-		<h1>Games<span>.</span></h1>
-		<p class="description">
-			Every game that took home an award, ranked by trophies won, with the categories it
-			conquered and the platform where it first launched.
-		</p>
-		<p class="page-note">
-			{data.games.length.toLocaleString()} winning games ·
-			{totalWins.toLocaleString()} awards
-		</p>
-	</div>
+	<PageHeading
+		eyebrow="THE WINNERS' CIRCLE"
+		title="Games"
+		description="Every game that took home an award, ranked by trophies won, with the categories it conquered and the platform where it first launched."
+		note={`${data.games.length.toLocaleString()} winning games · ${totalWins.toLocaleString()} awards`}
+	/>
 
 	{#if data.games.length === 0}
-		<p class="empty-state">No winning games found in the archive.</p>
+		<EmptyState message="No winning games found in the archive." />
 	{:else}
 		<section class="game-grid" aria-label="Award-winning games">
 			{#each completeGames as game, index}
@@ -177,27 +172,6 @@
 		padding: 2.5rem 1.5rem 0;
 	}
 
-	.page-heading {
-		max-width: 42rem;
-		margin: 0 0 2rem;
-	}
-
-	.back-link {
-		color: #5b42c2;
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-decoration: none;
-	}
-
-	.back-link {
-		display: inline-block;
-		margin-bottom: 1.8rem;
-	}
-
-	.back-link:hover {
-		text-decoration: underline;
-	}
-
 	.eyebrow {
 		margin: 0 0 0.45rem;
 		color: #8774dd;
@@ -206,7 +180,6 @@
 		letter-spacing: 0.15em;
 	}
 
-	h1,
 	h2,
 	h3 {
 		margin: 0;
@@ -215,16 +188,8 @@
 		letter-spacing: -0.06em;
 	}
 
-	h1 {
-		font-size: clamp(2.5rem, 6vw, 4rem);
-	}
-
 	h2 {
 		font-size: clamp(1.5rem, 3.5vw, 2.1rem);
-	}
-
-	h1 span {
-		color: #f4a33a;
 	}
 
 	h3 {
@@ -357,14 +322,6 @@
 		color: #514d5f;
 	}
 
-	.empty-state {
-		padding: 1.5rem;
-		border: 1px solid #eeece7;
-		border-radius: 1rem;
-		background: #fff;
-		color: #777383;
-		font-size: 0.85rem;
-	}
 
 	.missing-data {
 		margin-top: 3rem;

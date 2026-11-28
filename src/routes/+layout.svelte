@@ -1,7 +1,7 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
-	import Footer from '#lib/Footer.svelte';
-	import Navbar from '#lib/Navbar.svelte';
+	import Footer from '#lib/components/Footer.svelte';
+	import Navbar from '#lib/components/Navbar.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();

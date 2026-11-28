@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import StatCard from '#lib/components/StatCard.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -69,30 +70,10 @@
 			</div>
 
 			<div class="stats-grid">
-				<article class="stat-card stat-primary">
-					<span class="stat-icon" aria-hidden="true">✦</span>
-					<p>Total entries</p>
-					<strong>{overview.totalEntries.toLocaleString()}</strong>
-					<span class="stat-note">nominations &amp; results</span>
-				</article>
-				<article class="stat-card">
-					<span class="stat-icon icon-lilac" aria-hidden="true">◷</span>
-					<p>Years covered</p>
-					<strong>{years.length.toLocaleString()}</strong>
-					<span class="stat-note">{years[0] ?? '—'}–{years.at(-1) ?? '—'}</span>
-				</article>
-				<article class="stat-card">
-					<span class="stat-icon icon-peach" aria-hidden="true">▦</span>
-					<p>Award categories</p>
-					<strong>{overview.categoryCount.toLocaleString()}</strong>
-					<span class="stat-note">across the archive</span>
-				</article>
-				<article class="stat-card">
-					<span class="stat-icon icon-mint" aria-hidden="true">◎</span>
-					<p>Ceremonies</p>
-					<strong>{overview.ceremonyCount.toLocaleString()}</strong>
-					<span class="stat-note">represented in the data</span>
-				</article>
+				<StatCard label="Total entries" value={overview.totalEntries.toLocaleString()} note="nominations & results" icon="✦" />
+				<StatCard label="Years covered" value={years.length.toLocaleString()} note={`${years[0] ?? '—'}–${years.at(-1) ?? '—'}`} icon="◷" tone="lilac" />
+				<StatCard label="Award categories" value={overview.categoryCount.toLocaleString()} note="across the archive" icon="▦" tone="peach" />
+				<StatCard label="Ceremonies" value={overview.ceremonyCount.toLocaleString()} note="represented in the data" icon="◎" tone="mint" />
 			</div>
 
 			<div class="widgets-grid">
@@ -406,67 +387,11 @@
 		gap: 1rem;
 	}
 
-	.stat-card,
 	.widget {
 		border: 1px solid #eeece7;
 		border-radius: 1rem;
 		background: #fff;
 		box-shadow: 0 5px 18px rgb(34 29 49 / 3%);
-	}
-
-	.stat-card {
-		position: relative;
-		min-height: 8.6rem;
-		padding: 1rem 1.1rem;
-	}
-
-	.stat-card p {
-		margin: 0.8rem 0 0.15rem;
-		color: #777383;
-		font-size: 0.75rem;
-		font-weight: 600;
-	}
-
-	.stat-card strong {
-		display: block;
-		font-size: 1.7rem;
-		font-weight: 750;
-		letter-spacing: -0.06em;
-		line-height: 1.2;
-	}
-
-	.stat-note {
-		color: #a09daa;
-		font-size: 0.68rem;
-	}
-
-	.stat-icon {
-		position: absolute;
-		top: 0.9rem;
-		right: 1rem;
-		display: grid;
-		width: 2rem;
-		height: 2rem;
-		place-items: center;
-		border-radius: 0.65rem;
-		background: #f4a33a;
-		color: #fff;
-		font-size: 1rem;
-	}
-
-	.icon-lilac {
-		background: #eeeaff;
-		color: #7259cf;
-	}
-
-	.icon-peach {
-		background: #fff0e4;
-		color: #e58b39;
-	}
-
-	.icon-mint {
-		background: #e7f4ed;
-		color: #398a66;
 	}
 
 	.widgets-grid {
@@ -688,21 +613,6 @@
 			font-size: 1.35rem;
 		}
 
-		.stat-card {
-			min-height: 8rem;
-			padding: 0.8rem;
-		}
-
-		.stat-card strong {
-			font-size: 1.5rem;
-		}
-
-		.stat-icon {
-			top: 0.7rem;
-			right: 0.7rem;
-			width: 1.75rem;
-			height: 1.75rem;
-		}
 
 		.widget {
 			padding: 1rem;

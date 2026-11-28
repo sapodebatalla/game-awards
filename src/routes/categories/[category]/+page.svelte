@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import PageHeading from '#lib/components/PageHeading.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -20,14 +21,13 @@
 </svelte:head>
 
 <main>
-	<div class="page-heading">
-		<a class="back-link" href={resolve('/winners-by-category')}>← Winners by category</a>
-		<p class="eyebrow">CATEGORY HISTORY</p>
-		<h1>{data.category.category}<span>.</span></h1>
-		<p class="description">
-			Nominees and winners across the years and ceremonies, newest first.
-		</p>
-	</div>
+	<PageHeading
+		eyebrow="CATEGORY HISTORY"
+		title={data.category.category}
+		description="Nominees and winners across the years and ceremonies, newest first."
+		backHref="/winners-by-category"
+		backLabel="Winners by category"
+	/>
 
 	<section class="results" aria-label="Category results">
 		{#each data.category.results as result}
@@ -77,19 +77,6 @@
 		padding: 2.5rem 1.5rem 3rem;
 	}
 
-	.page-heading {
-		margin-bottom: 2rem;
-	}
-
-	.back-link {
-		display: inline-block;
-		margin-bottom: 1.8rem;
-		color: #5b42c2;
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-decoration: none;
-	}
-
 	.eyebrow {
 		margin: 0 0 0.45rem;
 		color: #8774dd;
@@ -98,30 +85,15 @@
 		letter-spacing: 0.15em;
 	}
 
-	h1, h2 {
+	h2 {
 		margin: 0;
 		color: #211d31;
 		font-weight: 750;
 		letter-spacing: -0.05em;
 	}
 
-	h1 {
-		font-size: clamp(2.5rem, 6vw, 4rem);
-	}
-
-	h1 span {
-		color: #f4a33a;
-	}
-
 	h2 {
 		font-size: 1.2rem;
-	}
-
-	.description {
-		margin: 0.65rem 0 0;
-		color: #777383;
-		font-size: 0.9rem;
-		line-height: 1.6;
 	}
 
 	.results {
@@ -169,7 +141,6 @@
 		text-decoration: none;
 	}
 
-	.back-link:hover, .back-link:focus-visible,
 	li a:hover, li a:focus-visible {
 		text-decoration: underline;
 		text-underline-offset: 0.15em;

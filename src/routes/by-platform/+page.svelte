@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import PlatformIcon from '#lib/PlatformIcon.svelte';
+	import PlatformIcon from '#lib/components/PlatformIcon.svelte';
+	import PageHeading from '#lib/components/PageHeading.svelte';
+	import SearchField from '#lib/components/SearchField.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,19 +24,12 @@
 </svelte:head>
 
 <main>
-	<div class="page-heading">
-		<a class="back-link" href={resolve('/')}>← Overview</a>
-		<p class="eyebrow">WHERE IT ALL BEGAN</p>
-		<h1>By platform<span>.</span></h1>
-		<p class="description">
-			Game awards, counted on the platforms where each game first launched. Wins are included
-			in nominations; games released on multiple platforms count on each one.
-		</p>
-		<p class="page-note">
-			Platform names are shown as recorded. Games without a known platform are listed separately;
-			non-game award tables and entries without an associated game are excluded.
-		</p>
-	</div>
+	<PageHeading
+		eyebrow="WHERE IT ALL BEGAN"
+		title="By platform"
+		description="Game awards, counted on the platforms where each game first launched. Wins are included in nominations; games released on multiple platforms count on each one."
+		note="Platform names are shown as recorded. Games without a known platform are listed separately; non-game award tables and entries without an associated game are excluded."
+	/>
 
 	<section aria-label="Award results by original release platform">
 		<div class="section-heading">
@@ -42,14 +38,11 @@
 				<h2>Platform results</h2>
 				<p class="results-note">{platforms.length.toLocaleString()} platforms · ranked by wins</p>
 			</div>
-			<label>
-				<span>Search platforms</span>
-				<input type="search" placeholder="Search platforms..." bind:value={search} />
-			</label>
+			<SearchField bind:value={search} label="Search platforms" placeholder="Search platforms..." />
 		</div>
 
 		{#if platforms.length === 0}
-			<p class="empty-state">No platforms found.</p>
+			<EmptyState message="No platforms found." />
 		{:else}
 			<div class="table-wrap">
 				<table>
@@ -89,24 +82,6 @@
 		padding: 2.5rem 1.5rem 0;
 	}
 
-	.page-heading {
-		max-width: 44rem;
-		margin-bottom: 2rem;
-	}
-
-	.back-link {
-		display: inline-block;
-		margin-bottom: 1.8rem;
-		color: #5b42c2;
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-decoration: none;
-	}
-
-	.back-link:hover {
-		text-decoration: underline;
-	}
-
 	.eyebrow {
 		margin: 0 0 0.45rem;
 		color: #8774dd;
@@ -115,33 +90,18 @@
 		letter-spacing: 0.15em;
 	}
 
-	h1, h2 {
+	h2 {
 		margin: 0;
 		color: #211d31;
 		font-weight: 750;
 		letter-spacing: -0.06em;
 	}
 
-	h1 {
-		font-size: clamp(2.5rem, 6vw, 4rem);
-	}
-
-	h1 span {
-		color: #f4a33a;
-	}
-
 	h2 {
 		font-size: 1.5rem;
 	}
 
-	.description {
-		margin: 0.65rem 0 0;
-		color: #777383;
-		font-size: 0.9rem;
-		line-height: 1.6;
-	}
-
-	.page-note, .results-note {
+	.results-note {
 		color: #898694;
 		font-size: 0.75rem;
 		line-height: 1.5;
@@ -157,25 +117,6 @@
 
 	.results-note {
 		margin: 0.35rem 0 0;
-	}
-
-	label span {
-		display: block;
-		margin-bottom: 0.35rem;
-		color: #777383;
-		font-size: 0.72rem;
-		font-weight: 700;
-	}
-
-	input {
-		width: 15rem;
-		padding: 0.7rem 0.8rem;
-		border: 1px solid #e8e5de;
-		border-radius: 0.65rem;
-		background: #fff;
-		color: #211d31;
-		font: inherit;
-		font-size: 0.85rem;
 	}
 
 	.table-wrap {
@@ -235,15 +176,6 @@
 		font-weight: 750;
 	}
 
-	.empty-state {
-		padding: 1.5rem;
-		border: 1px solid #eeece7;
-		border-radius: 1rem;
-		background: #fff;
-		color: #777383;
-		font-size: 0.85rem;
-	}
-
 	@media (max-width: 600px) {
 		main {
 			padding: 1.5rem 1rem 0;
@@ -254,9 +186,6 @@
 			flex-direction: column;
 		}
 
-		input {
-			width: 100%;
-		}
 
 		th, td {
 			padding: 0.75rem;

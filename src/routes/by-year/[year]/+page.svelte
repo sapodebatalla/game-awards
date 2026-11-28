@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import AwardCategoryCard from '#lib/AwardCategoryCard.svelte';
+	import AwardCategoryCard from '#lib/components/AwardCategoryCard.svelte';
+	import PageHeading from '#lib/components/PageHeading.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -18,14 +20,11 @@
 </svelte:head>
 
 <main>
-	<div class="page-heading">
-		<a class="back-link" href={resolve('/')}>← Overview</a>
-		<p class="eyebrow">YEAR BY YEAR</p>
-		<h1>By year<span>.</span></h1>
-		<p class="description">
-			Every category from a single year, with each winner marked with a trophy.
-		</p>
-	</div>
+	<PageHeading
+		eyebrow="YEAR BY YEAR"
+		title="By year"
+		description="Every category from a single year, with each winner marked with a trophy."
+	/>
 
 	<div class="year-layout">
 		<aside>
@@ -56,7 +55,7 @@
 			</div>
 
 			{#if data.categories.length === 0}
-				<p class="empty-state">No award categories found for this year.</p>
+				<EmptyState message="No award categories found for this year." />
 			{:else}
 				<div class="category-grid">
 					{#each data.categories as category}
@@ -76,27 +75,6 @@
 		padding: 2.5rem 1.5rem 0;
 	}
 
-	.page-heading {
-		max-width: 42rem;
-		margin: 0 0 2rem;
-	}
-
-	.back-link {
-		color: #5b42c2;
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-decoration: none;
-	}
-
-	.back-link {
-		display: inline-block;
-		margin-bottom: 1.8rem;
-	}
-
-	.back-link:hover {
-		text-decoration: underline;
-	}
-
 	.eyebrow {
 		margin: 0 0 0.45rem;
 		color: #8774dd;
@@ -105,7 +83,6 @@
 		letter-spacing: 0.15em;
 	}
 
-	h1,
 	h2 {
 		margin: 0;
 		color: #211d31;
@@ -113,25 +90,9 @@
 		letter-spacing: -0.06em;
 	}
 
-	h1 {
-		font-size: clamp(2.5rem, 6vw, 4rem);
-	}
-
-	h1 span {
-		color: #f4a33a;
-	}
-
 	h2 {
 		font-size: 1.55rem;
 		letter-spacing: -0.045em;
-	}
-
-	.description {
-		max-width: 34rem;
-		margin: 0.65rem 0 0;
-		color: #777383;
-		font-size: 0.9rem;
-		line-height: 1.6;
 	}
 
 	.year-layout {
@@ -210,14 +171,6 @@
 		gap: 1rem;
 	}
 
-	.empty-state {
-		padding: 1.5rem;
-		border: 1px solid #eeece7;
-		border-radius: 1rem;
-		background: #fff;
-		color: #777383;
-		font-size: 0.85rem;
-	}
 
 	@media (max-width: 760px) {
 		main {

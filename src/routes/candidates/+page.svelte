@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { snapshot } from '$app/navigation';
+	import PageHeading from '#lib/components/PageHeading.svelte';
+	import SearchField from '#lib/components/SearchField.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -23,27 +26,21 @@
 </svelte:head>
 
 <main>
-	<div class="page-heading">
-		<a class="back-link" href={resolve('/')}>← Overview</a>
-		<p class="eyebrow">THE AWARDS ARCHIVE</p>
-		<h1>Candidates<span>.</span></h1>
-		<p class="description">
-			Explore every game, person, team, and other candidate nominated across the archive.
-		</p>
-	</div>
+	<PageHeading
+		eyebrow="THE AWARDS ARCHIVE"
+		title="Candidates"
+		description="Explore every game, person, team, and other candidate nominated across the archive."
+	/>
 
 	<div class="results-heading">
-		<label class="search">
-			<span>Search candidates</span>
-			<input bind:value={query} type="search" placeholder="Search by name" />
-		</label>
+		<SearchField bind:value={query} label="Search candidates" placeholder="Search by name" />
 		<p class="result-count" aria-live="polite">
 			Showing {filteredCandidates.length.toLocaleString()} of {data.candidates.length.toLocaleString()} candidates
 		</p>
 	</div>
 
 	{#if filteredCandidates.length === 0}
-		<p class="empty-state">No candidates found.</p>
+		<EmptyState message="No candidates found." />
 	{:else}
 		<section class="candidate-grid" aria-label="Candidates">
 			{#each filteredCandidates as candidate}
@@ -85,55 +82,15 @@
 		padding: 2.5rem 1.5rem 0;
 	}
 
-	.page-heading {
-		max-width: 42rem;
-		margin-bottom: 2rem;
-	}
-
-	.back-link {
-		display: inline-block;
-		margin-bottom: 1.8rem;
-		color: #5b42c2;
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-decoration: none;
-	}
-
-	.back-link:hover,
-	.back-link:focus-visible,
 	h2 a:hover,
 	h2 a:focus-visible {
 		text-decoration: underline;
 	}
 
-	.eyebrow {
-		margin: 0 0 0.45rem;
-		color: #8774dd;
-		font-size: 0.68rem;
-		font-weight: 800;
-		letter-spacing: 0.15em;
-	}
-
-	h1, h2 {
+	h2 {
 		margin: 0;
 		color: #211d31;
 		font-weight: 750;
-	}
-
-	h1 {
-		font-size: clamp(2.5rem, 6vw, 4rem);
-		letter-spacing: -0.06em;
-	}
-
-	h1 span {
-		color: #f4a33a;
-	}
-
-	.description {
-		margin: 0.65rem 0 0;
-		color: #777383;
-		font-size: 0.9rem;
-		line-height: 1.6;
 	}
 
 	.results-heading {
@@ -142,30 +99,6 @@
 		justify-content: space-between;
 		gap: 1rem;
 		margin-bottom: 1rem;
-	}
-
-	.search {
-		display: grid;
-		width: min(100%, 24rem);
-		gap: 0.4rem;
-		color: #514d5f;
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-
-	.search input {
-		width: 100%;
-		padding: 0.75rem 0.9rem;
-		border: 1px solid #e8e5de;
-		border-radius: 0.7rem;
-		background: #fff;
-		color: #211d31;
-		font: inherit;
-	}
-
-	.search input:focus-visible {
-		outline: 2px solid #8774dd;
-		outline-offset: 2px;
 	}
 
 	.result-count {
@@ -180,7 +113,7 @@
 		gap: 1rem;
 	}
 
-	.candidate-card, .empty-state {
+	.candidate-card {
 		padding: 1.2rem 1.35rem;
 		border: 1px solid #eeece7;
 		border-radius: 1rem;
@@ -241,10 +174,6 @@
 		text-underline-offset: 0.15em;
 	}
 
-	.empty-state {
-		color: #898694;
-		font-size: 0.75rem;
-	}
 
 	@media (max-width: 760px) {
 		main {

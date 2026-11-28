@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { afterNavigate } from '$app/navigation';
-	import PlatformIcon from '#lib/PlatformIcon.svelte';
+	import PlatformIcon from '#lib/components/PlatformIcon.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

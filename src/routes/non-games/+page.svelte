@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { candidateSlug } from '#lib/awards.js';
+	import PageHeading from '#lib/components/PageHeading.svelte';
+	import EmptyState from '#lib/components/EmptyState.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -54,22 +56,15 @@
 </svelte:head>
 
 <main>
-	<div class="page-heading">
-		<a class="back-link" href={resolve('/')}>← Overview</a>
-		<p class="eyebrow">BEYOND THE GAMES</p>
-		<h1>Non-games<span>.</span></h1>
-		<p class="description">
-			The awards that didn't go to a game: the people, studios, esports players, teams and
-			events, adaptations, and publications that took home a trophy.
-		</p>
-		<p class="page-note">
-			{data.winners.length.toLocaleString()} winners ·
-			{totalWins.toLocaleString()} awards
-		</p>
-	</div>
+	<PageHeading
+		eyebrow="BEYOND THE GAMES"
+		title="Non-games"
+		description="The awards that didn't go to a game: the people, studios, esports players, teams and events, adaptations, and publications that took home a trophy."
+		note={`${data.winners.length.toLocaleString()} winners · ${totalWins.toLocaleString()} awards`}
+	/>
 
 	{#if data.winners.length === 0}
-		<p class="empty-state">No non-game winners found in the archive.</p>
+		<EmptyState message="No non-game winners found in the archive." />
 	{:else}
 		{#each groups as group}
 			<section class="kind-section" aria-label="{group.kind} winners">
@@ -140,36 +135,6 @@
 		padding: 2.5rem 1.5rem 0;
 	}
 
-	.page-heading {
-		max-width: 42rem;
-		margin: 0 0 2rem;
-	}
-
-	.back-link {
-		color: #5b42c2;
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-decoration: none;
-	}
-
-	.back-link {
-		display: inline-block;
-		margin-bottom: 1.8rem;
-	}
-
-	.back-link:hover {
-		text-decoration: underline;
-	}
-
-	.eyebrow {
-		margin: 0 0 0.45rem;
-		color: #8774dd;
-		font-size: 0.68rem;
-		font-weight: 800;
-		letter-spacing: 0.15em;
-	}
-
-	h1,
 	h2,
 	h3 {
 		margin: 0;
@@ -178,19 +143,11 @@
 		letter-spacing: -0.06em;
 	}
 
-	h1 {
-		font-size: clamp(2.5rem, 6vw, 4rem);
-	}
-
 	h2 {
 		display: flex;
 		align-items: center;
 		gap: 0.55rem;
 		font-size: clamp(1.5rem, 3.5vw, 2.1rem);
-	}
-
-	h1 span {
-		color: #f4a33a;
 	}
 
 	h3 {
@@ -211,14 +168,6 @@
 
 	.kind-icon {
 		font-size: 0.8em;
-	}
-
-	.description {
-		max-width: 34rem;
-		margin: 0.65rem 0 0;
-		color: #777383;
-		font-size: 0.9rem;
-		line-height: 1.6;
 	}
 
 	.page-note {
@@ -357,14 +306,6 @@
 		color: #514d5f;
 	}
 
-	.empty-state {
-		padding: 1.5rem;
-		border: 1px solid #eeece7;
-		border-radius: 1rem;
-		background: #fff;
-		color: #777383;
-		font-size: 0.85rem;
-	}
 
 	@media (max-width: 760px) {
 		main {
