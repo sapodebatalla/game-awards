@@ -22,6 +22,7 @@
 			<a href={resolve('/games')}>Games</a>
 			<a href={resolve('/non-games')}>Non-games</a>
 			<a href={resolve('/by-year')}>By year</a>
+			<a href={resolve('/candidates')}>Candidates</a>
 			<a href={resolve('/data')}>See full data</a>
 		</nav>
 	</header>
@@ -88,6 +89,8 @@
 
 	nav {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
 		gap: 1.5rem;
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -106,11 +109,13 @@
 
 	@media (max-width: 480px) {
 		.site-header {
+			align-items: flex-start;
+			gap: 1rem;
 			padding: 1rem;
 		}
 
 		nav {
-			gap: 0.9rem;
+			gap: 0.5rem 0.9rem;
 			font-size: 0.8rem;
 		}
 	}

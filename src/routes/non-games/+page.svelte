@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { candidateSlug } from '#lib/awards.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -91,13 +92,27 @@
 									<span aria-hidden="true">{kindIcon(winner.kind)}</span>
 									{winner.kind}
 								</span>
-								<span class="win-badge">
-									🏆 {winner.wins}
-									<small>{winner.wins === 1 ? 'win' : 'wins'}</small>
-								</span>
+								<div class="card-badges">
+									<span
+										class="win-badge"
+										aria-label="{winner.wins} {winner.wins === 1 ? 'win' : 'wins'}"
+									>
+										<span aria-hidden="true">🏆</span> {winner.wins}
+									</span>
+									<span
+										class="nomination-badge"
+										aria-label="{winner.nominationCount} {winner.nominationCount === 1 ? 'nomination' : 'nominations'}"
+									>
+										<span aria-hidden="true">🎗️</span> {winner.nominationCount}
+									</span>
+								</div>
 							</header>
 							<p class="winner-rank">#{String(index + 1).padStart(2, '0')}</p>
-							<h3>{winner.name}</h3>
+							<h3>
+								<a class="name-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(winner.candidateName) })}>
+									{winner.name}
+								</a>
+							</h3>
 							{#if winner.associatedGames.length > 0}
 								<p class="games-line">{winner.associatedGames.join(' · ')}</p>
 							{/if}
@@ -184,6 +199,16 @@
 		line-height: 1.3;
 	}
 
+	.name-link {
+		text-decoration: none;
+	}
+
+	.name-link:hover,
+	.name-link:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+	}
+
 	.kind-icon {
 		font-size: 0.8em;
 	}
@@ -242,6 +267,13 @@
 		margin-bottom: 0.9rem;
 	}
 
+	.card-badges {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: end;
+		gap: 0.4rem;
+	}
+
 	.kind-badge {
 		display: inline-flex;
 		align-items: center;
@@ -269,10 +301,17 @@
 		white-space: nowrap;
 	}
 
-	.win-badge small {
-		color: #c49a56;
-		font-size: 0.62rem;
-		font-weight: 600;
+	.nomination-badge {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.3rem;
+		padding: 0.3rem 0.6rem;
+		border-radius: 0.6rem;
+		background: #f0edfc;
+		color: #5b42c2;
+		font-size: 0.78rem;
+		font-weight: 750;
+		white-space: nowrap;
 	}
 
 	.winner-rank {

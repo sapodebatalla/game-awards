@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { candidateSlug } from '#lib/awards.js';
 	import PlatformIcon from '#lib/PlatformIcon.svelte';
 	import type { PageProps } from './$types';
 
@@ -57,13 +58,27 @@
 						{:else}
 							<PlatformIcon platform="Unknown platform" />
 						{/if}
-						<span class="win-badge">
-							🏆 {game.wins}
-							<small>{game.wins === 1 ? 'win' : 'wins'}</small>
-						</span>
+						<div class="card-badges">
+							<span
+								class="win-badge"
+								aria-label="{game.wins} {game.wins === 1 ? 'win' : 'wins'}"
+							>
+								<span aria-hidden="true">🏆</span> {game.wins}
+							</span>
+							<span
+								class="nomination-badge"
+								aria-label="{game.nominationCount} {game.nominationCount === 1 ? 'nomination' : 'nominations'}"
+							>
+								<span aria-hidden="true">🎗️</span> {game.nominationCount}
+							</span>
+						</div>
 					</header>
 					<p class="game-rank">#{String(index + 1).padStart(2, '0')}</p>
-					<h3>{game.name}</h3>
+					<h3>
+						<a class="name-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(game.name) })}>
+							{game.name}
+						</a>
+					</h3>
 					<p class="release-line">
 						{formatRelease(game.releaseDate)}
 						{#if game.releasePlatforms.length > 0}
@@ -105,12 +120,26 @@
 								{:else}
 									<PlatformIcon platform="Unknown platform" />
 								{/if}
-								<span class="win-badge">
-									🏆 {game.wins}
-									<small>{game.wins === 1 ? 'win' : 'wins'}</small>
-								</span>
+								<div class="card-badges">
+									<span
+										class="win-badge"
+										aria-label="{game.wins} {game.wins === 1 ? 'win' : 'wins'}"
+									>
+										<span aria-hidden="true">🏆</span> {game.wins}
+									</span>
+									<span
+										class="nomination-badge"
+										aria-label="{game.nominationCount} {game.nominationCount === 1 ? 'nomination' : 'nominations'}"
+									>
+										<span aria-hidden="true">🎗️</span> {game.nominationCount}
+									</span>
+								</div>
 							</header>
-							<h3>{game.name}</h3>
+							<h3>
+								<a class="name-link" href={resolve('/candidates/[candidate]', { candidate: candidateSlug(game.name) })}>
+									{game.name}
+								</a>
+							</h3>
 							<p class="release-line">
 								{formatRelease(game.releaseDate)}
 								{#if game.releasePlatforms.length > 0}
@@ -204,6 +233,16 @@
 		line-height: 1.3;
 	}
 
+	.name-link {
+		text-decoration: none;
+	}
+
+	.name-link:hover,
+	.name-link:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+	}
+
 	.description {
 		max-width: 34rem;
 		margin: 0.65rem 0 0;
@@ -242,6 +281,13 @@
 		margin-bottom: 0.9rem;
 	}
 
+	.card-badges {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: end;
+		gap: 0.4rem;
+	}
+
 	.win-badge {
 		display: inline-flex;
 		align-items: baseline;
@@ -255,10 +301,17 @@
 		white-space: nowrap;
 	}
 
-	.win-badge small {
-		color: #c49a56;
-		font-size: 0.62rem;
-		font-weight: 600;
+	.nomination-badge {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.3rem;
+		padding: 0.3rem 0.6rem;
+		border-radius: 0.6rem;
+		background: #f0edfc;
+		color: #5b42c2;
+		font-size: 0.78rem;
+		font-weight: 750;
+		white-space: nowrap;
 	}
 
 	.game-rank {

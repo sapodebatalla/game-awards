@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import AwardCategoryCard from '#lib/AwardCategoryCard.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -59,24 +60,7 @@
 			{:else}
 				<div class="category-grid">
 					{#each data.categories as category}
-						<article class="category-card">
-							<p class="eyebrow">{category.ceremony}</p>
-							<h3>{category.category}</h3>
-							<ul class="nominee-list">
-								{#each category.nominees as nominee}
-									<li class:winner={nominee.isWinner}>
-										{#if nominee.isWinner}
-											<span class="winner-icon" aria-hidden="true">🏆</span>
-											<strong>{nominee.name}</strong>
-											<span class="visually-hidden">(winner)</span>
-										{:else}
-											<span class="nominee-dot" aria-hidden="true"></span>
-											<span>{nominee.name}</span>
-										{/if}
-									</li>
-								{/each}
-							</ul>
-						</article>
+						<AwardCategoryCard {category} />
 					{/each}
 				</div>
 			{/if}
@@ -122,8 +106,7 @@
 	}
 
 	h1,
-	h2,
-	h3 {
+	h2 {
 		margin: 0;
 		color: #211d31;
 		font-weight: 750;
@@ -141,12 +124,6 @@
 	h2 {
 		font-size: 1.55rem;
 		letter-spacing: -0.045em;
-	}
-
-	h3 {
-		margin-top: 0.1rem;
-		font-size: 1rem;
-		letter-spacing: -0.03em;
 	}
 
 	.description {
@@ -231,68 +208,6 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
 		gap: 1rem;
-	}
-
-	.category-card {
-		padding: 1.2rem 1.35rem;
-		border: 1px solid #eeece7;
-		border-radius: 1rem;
-		background: #fff;
-		box-shadow: 0 5px 18px rgb(34 29 49 / 3%);
-	}
-
-	.category-card .eyebrow {
-		margin-bottom: 0.25rem;
-		color: #a09daa;
-		font-size: 0.6rem;
-	}
-
-	.nominee-list {
-		display: grid;
-		gap: 0.55rem;
-		margin: 0.9rem 0 0;
-		padding: 0;
-		color: #514d5f;
-		font-size: 0.8rem;
-		list-style: none;
-	}
-
-	.nominee-list li {
-		display: flex;
-		align-items: baseline;
-		gap: 0.55rem;
-		line-height: 1.45;
-	}
-
-	.nominee-list li.winner {
-		color: #211d31;
-	}
-
-	.nominee-list strong {
-		font-weight: 750;
-	}
-
-	.winner-icon {
-		flex: none;
-		font-size: 0.85rem;
-	}
-
-	.nominee-dot {
-		flex: none;
-		width: 0.3rem;
-		height: 0.3rem;
-		align-self: center;
-		border-radius: 50%;
-		background: #d6d2df;
-	}
-
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
 	}
 
 	.empty-state {
