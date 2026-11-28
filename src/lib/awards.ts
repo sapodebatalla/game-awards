@@ -273,6 +273,18 @@ function nonGameKind(tableName: string): string {
 	);
 }
 
+function nonGameIdentity(kind: string, nominee: string): { key: string; name: string } {
+	const name =
+		kind === 'Person' || kind === 'Esports player'
+			? nominee.replace(/\s+\([^()]*\)$/, '').trim()
+			: nominee;
+	const normalizedName = name
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase();
+	return { key: `${kind}\u0000${normalizedName}`, name };
+}
+
 /** Winners from every award table that isn't about games themselves. */
 export function listWinningNonGames(tables: CsvTable[]): NonGameCard[] {
 	const gamesTable = findGamesTable(tables);
@@ -304,11 +316,12 @@ export function listWinningNonGames(tables: CsvTable[]): NonGameCard[] {
 			const category = row[categoryIndex]?.trim();
 			if (!year || !category) continue;
 
-			const key = `${kind}\u0000${nominee}`;
+			const identity = nonGameIdentity(kind, nominee);
+			const key = identity.key;
 			let entry = entries.get(key);
 			if (!entry) {
 				entry = {
-					name: nominee,
+					name: identity.name,
 					kind,
 					wins: 0,
 					categories: [],
