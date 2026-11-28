@@ -8,7 +8,7 @@ const server = await createServer({
 	server: { middlewareMode: true }
 });
 after(() => server.close());
-const { listCandidateDetails, listPlatformStats, loadAwardTables } =
+const { listAwardWinnersByCategory, listCandidateDetails, listPlatformStats, loadAwardTables } =
 	await server.ssrLoadModule('/src/lib/awards.ts');
 const { normalizePlatforms } = await server.ssrLoadModule('/src/lib/platforms.ts');
 
@@ -17,6 +17,39 @@ const columns = [
 	'first_release_date', 'first_release_platforms', 'winner', 'winner_status'
 ];
 const table = (rows) => ({ name: 'games.csv', columns, rows, errors: [] });
+
+test('lists category winners newest-first with Game of the Year first and no duplicate rows', () => {
+	const winners = listAwardWinnersByCategory([{
+		name: 'awards.csv',
+		columns: [
+			'year', 'ceremony', 'category', 'nominee', 'winner', 'winner_status',
+			'first_release_date', 'candidate_type'
+		],
+		errors: [],
+		rows: [
+			['2023', 'Awards', 'Best Game', 'Alpha', 'Alpha', 'awarded', '', 'Game'],
+			['2023', 'Awards', 'Best Game', 'Beta', 'Alpha', 'awarded', '', 'Game'],
+			['2024', 'Awards', 'Best Game', 'Gamma', 'Gamma', 'awarded', '', 'Game'],
+			['2022', 'Awards', 'game of the year', 'Delta', 'Delta', 'awarded', '', 'Game'],
+			['2022', 'Awards', 'Most Winners', 'Delta', 'Delta', 'awarded', '', 'Game'],
+			['2023', 'Awards', 'Most Winners', 'Alpha', 'Alpha', 'awarded', '', 'Game'],
+			['2024', 'Awards', 'Most Winners', 'Gamma', 'Gamma', 'awarded', '', 'Game'],
+			['2024', 'Awards', 'Best Game', 'Epsilon', 'Epsilon', 'pending', '', 'Game']
+		]
+	}]);
+	assert.deepEqual(
+		winners.map(({ category }) => category),
+		['game of the year', 'Most Winners', 'Best Game']
+	);
+	assert.equal(winners[1].gameCount, 3);
+	assert.deepEqual(
+		winners.find(({ category }) => category === 'Best Game')?.winners,
+		[
+			{ year: '2024', ceremony: 'Awards', name: 'Gamma' },
+			{ year: '2023', ceremony: 'Awards', name: 'Alpha' }
+		]
+	);
+});
 
 test('counts distinct game nominations and wins on each first-release platform', () => {
 	const stats = listPlatformStats([

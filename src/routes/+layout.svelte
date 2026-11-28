@@ -21,6 +21,7 @@
 			<a href={resolve('/')}>Overview</a>
 			<a href={resolve('/games')}>Games</a>
 			<a href={resolve('/non-games')}>Non-games</a>
+			<a href={resolve('/winners-by-category')}>Winners by category</a>
 			<a href={resolve('/by-year')}>By year</a>
 			<a href={resolve('/by-platform')}>By platform</a>
 			<a href={resolve('/candidates')}>Candidates</a>
