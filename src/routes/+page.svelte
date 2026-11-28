@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import StatCard from '#lib/components/StatCard.svelte';
+	import ArchiveSearch from '#lib/components/ArchiveSearch.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -47,6 +48,8 @@
 			<div class="art-caption">THE<br />GAME<br />AWARDS</div>
 		</div>
 	</section>
+
+	<ArchiveSearch entities={data.searchIndex} />
 
 	{#if !overview}
 		<section class="empty-state" aria-live="polite">
