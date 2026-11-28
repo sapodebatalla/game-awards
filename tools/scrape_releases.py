@@ -151,11 +151,9 @@ def date_key(t):
 
 def fmt_date(t):
     y, m, d = t
-    if m and d:
-        return f'{y:04d}-{m:02d}-{d:02d}'
-    if m:
-        return f'{y:04d}-{m:02d}'
-    return f'{y:04d}'
+    # The app needs a sortable, precise date. Fill an unknown month/day with
+    # January 1 or the first day of the known month.
+    return f'{y:04d}-{m or 1:02d}-{d or 1:02d}'
 
 def split_platform_groups(released):
     """Split a released field into [(platform_label or None, segment_text)].

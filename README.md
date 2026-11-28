@@ -64,5 +64,6 @@ python3 tools/add_release_columns.py  # write first_release_* columns into the C
 
 `scrape_releases.py` caches fetched pages in `tools/wikicache.json`, so reruns
 only download new articles. Both intermediate files are gitignored. The
-`first_release_date` column uses ISO format (`YYYY-MM-DD`, truncated when only
-the month or year is known); cancelled games are left blank.
+`first_release_date` column uses ISO format (`YYYY-MM-DD`). When the month or
+day is unknown, it uses the first day of the month or January 1 respectively;
+cancelled games are left blank.

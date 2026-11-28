@@ -232,6 +232,14 @@ function perGameValue(field: string | undefined, game: string): string | null {
 	return null;
 }
 
+function normalizeReleaseDate(date: string | null): string | null {
+	if (!date) return null;
+	const match = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(date.trim());
+	if (!match) return null;
+	const [, year, month = '01', day = '01'] = match;
+	return `${year}-${month}-${day}`;
+}
+
 /** List the ways a game's data is missing or imprecise, if any. */
 function gameDataIssues(game: Pick<GameCard, 'releaseDate' | 'releasePlatforms'>): string[] {
 	const issues: string[] = [];
@@ -393,7 +401,7 @@ export function listWinningGames(tables: CsvTable[]): GameCard[] {
 			}
 
 			if (!entry.releaseDate) {
-				entry.releaseDate = perGameValue(row[releaseDateIndex], name);
+				entry.releaseDate = normalizeReleaseDate(perGameValue(row[releaseDateIndex], name));
 			}
 			if (entry.releasePlatforms.length === 0) {
 				entry.releasePlatforms =

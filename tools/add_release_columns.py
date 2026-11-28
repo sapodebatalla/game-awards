@@ -27,6 +27,13 @@ def base_title(title):
 def norm_game(g):
     return g.strip().rstrip(':').strip().lower()
 
+def normalize_release_date(date):
+    match = re.fullmatch(r'(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?', date or '')
+    if not match:
+        return None
+    year, month, day = match.groups()
+    return f'{int(year):04d}-{int(month or 1):02d}-{int(day or 1):02d}'
+
 def match_games_to_urls(games, urls):
     """Pair each game with its source URL."""
     if len(games) == 1 and len(urls) == 1:
@@ -63,8 +70,9 @@ def main():
             rel = releases.get(u)
             if not rel:
                 continue
-            if rel['date']:
-                dates.append(f'{g}: {rel["date"]}')
+            date = normalize_release_date(rel['date'])
+            if date:
+                dates.append(f'{g}: {date}')
             if rel['platform']:
                 plats.append(f'{g}: {rel["platform"]}')
         r['first_release_date'] = ' | '.join(dates)
