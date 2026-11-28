@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import { normalizePlatforms } from '#lib/platforms.js';
 
 export type CsvTable = {
 	name: string;
@@ -320,8 +321,8 @@ export function listPlatformStats(tables: CsvTable[]): PlatformStats[] {
 				games.set(name, game);
 			}
 			game.nominations.set(key, (game.nominations.get(key) ?? false) || isWinner);
-			for (const platform of (perGameValue(row[platformsIndex], name) ?? '').split(',')) {
-				if (platform.trim()) game.platforms.add(platform.trim());
+			for (const platform of normalizePlatforms(perGameValue(row[platformsIndex], name))) {
+				game.platforms.add(platform);
 			}
 		}
 	}
@@ -511,11 +512,9 @@ export function listWinningGames(tables: CsvTable[]): GameCard[] {
 				entry.releaseDate = normalizeReleaseDate(perGameValue(row[releaseDateIndex], name));
 			}
 			if (entry.releasePlatforms.length === 0) {
-				entry.releasePlatforms =
+				entry.releasePlatforms = normalizePlatforms(
 					perGameValue(row[releasePlatformsIndex], name)
-						?.split(',')
-						.map((platform) => platform.trim())
-						.filter(Boolean) ?? [];
+				);
 			}
 		}
 	}
@@ -657,11 +656,9 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 
 					const date = normalizeReleaseDate(perGameValue(row[releaseDateIndex], gameName));
 					if (date) gameEntry.releaseDates.set(gameName, date);
-					for (const platform of
-						(perGameValue(row[releasePlatformsIndex], gameName)
-							?.split(',')
-							.map((platform) => platform.trim())
-							.filter(Boolean) ?? [])) {
+					for (const platform of normalizePlatforms(
+						perGameValue(row[releasePlatformsIndex], gameName)
+					)) {
 						gameEntry.releasePlatforms.add(platform);
 					}
 				}
@@ -672,11 +669,9 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 				if (date && (!entry.releaseDates.has(associatedGame) || date < entry.releaseDates.get(associatedGame)!)) {
 					entry.releaseDates.set(associatedGame, date);
 				}
-				for (const platform of
-					(perGameValue(row[releasePlatformsIndex], associatedGame)
-						?.split(',')
-						.map((platform) => platform.trim())
-						.filter(Boolean) ?? [])) {
+				for (const platform of normalizePlatforms(
+					perGameValue(row[releasePlatformsIndex], associatedGame)
+				)) {
 					entry.releasePlatforms.add(platform);
 				}
 			}
@@ -685,11 +680,9 @@ export function listCandidateDetails(tables: CsvTable[]): CandidateDetail[] {
 				for (const game of (row[associatedGamesIndex]?.trim() ?? '').split(';').map((game) => game.trim()).filter(Boolean)) {
 					const date = normalizeReleaseDate(perGameValue(row[releaseDateIndex], game));
 					if (date) entry.releaseDates.set(game, date);
-					for (const platform of
-						(perGameValue(row[releasePlatformsIndex], game)
-							?.split(',')
-							.map((platform) => platform.trim())
-							.filter(Boolean) ?? [])) {
+					for (const platform of normalizePlatforms(
+						perGameValue(row[releasePlatformsIndex], game)
+					)) {
 						entry.releasePlatforms.add(platform);
 					}
 				}

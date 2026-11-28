@@ -8,7 +8,8 @@ const server = await createServer({
 	server: { middlewareMode: true }
 });
 after(() => server.close());
-const { listPlatformStats } = await server.ssrLoadModule('/src/lib/awards.ts');
+const { listPlatformStats, loadAwardTables } = await server.ssrLoadModule('/src/lib/awards.ts');
+const { normalizePlatforms } = await server.ssrLoadModule('/src/lib/platforms.ts');
 
 const columns = [
 	'year', 'ceremony', 'category', 'nominee', 'associated_games',
@@ -45,4 +46,37 @@ test('groups games with no recorded platform separately', () => {
 
 test('surfaces CSV parse errors', () => {
 	assert.throws(() => listPlatformStats([{ ...table([]), errors: ['bad CSV'] }]), /bad CSV/);
+});
+
+test('merges Mega Drive and Genesis aliases without duplicate platforms', () => {
+	assert.deepEqual(
+		normalizePlatforms('Mega Drive/Genesis, Mega Drive, Genesis, Sega Genesis, Sega Mega Drive'),
+		['Mega Drive/Genesis']
+	);
+	const stats = listPlatformStats([table([
+		['1994', 'Awards', 'Game', 'Game', 'Game', '', 'Game: Mega Drive, Genesis', 'Game', 'awarded']
+	])]);
+	assert.deepEqual(stats, [{ platform: 'Mega Drive/Genesis', games: 1, nominations: 1, wins: 1 }]);
+});
+
+test('merges Mobile game with Mobile', () => {
+	assert.deepEqual(normalizePlatforms('Mobile game, Mobile'), ['Mobile']);
+});
+
+test('parses Pokémon Y and the Mortal Kombat DLC as their actual games', () => {
+	const games = loadAwardTables().find(({ name }) => name === 'geoff-keighley-awards.csv');
+	assert.ok(games);
+	assert.deepEqual(games.errors, []);
+	const nomineeIndex = games.columns.indexOf('nominee');
+	const associatedGamesIndex = games.columns.indexOf('associated_games');
+	const rows = games.rows.filter((row) =>
+		['Pokémon X/Y', 'Mortal Kombat: Freddy Krueger'].includes(row[nomineeIndex])
+	);
+	assert.equal(rows.length, 3);
+	assert.ok(rows.some((row) => row[associatedGamesIndex] === 'Pokémon X; Pokémon Y'));
+	assert.ok(rows.some((row) => row[associatedGamesIndex] === 'Mortal Kombat (2011)'));
+	const stats = listPlatformStats([{ ...games, rows }]);
+	assert.ok(!stats.some(({ platform }) => platform === null));
+	assert.equal(stats.find(({ platform }) => platform === 'Nintendo 3DS')?.games, 2);
+	assert.equal(stats.find(({ platform }) => platform === 'PlayStation 3')?.games, 1);
 });
