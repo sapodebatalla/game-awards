@@ -48,6 +48,14 @@ CSV files are bundled when the app is built, so rebuild and redeploy after
 changing or adding files. The dev server picks up edits; restart it if a newly
 added or removed file is not detected.
 
+## Architecture
+
+The app uses an MVC-style separation adapted to SvelteKit: CSV data and domain
+types are the models, route loaders act as controllers, and Svelte pages and
+components are the views. Focused services in `src/lib/services` load and
+transform the data during prerendering. `src/lib/awards.ts` retains the existing
+exports for compatibility.
+
 ## Static deployment
 
 ```sh
