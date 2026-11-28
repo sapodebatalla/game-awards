@@ -47,7 +47,11 @@
 					aria-labelledby="category-heading-{index}"
 				>
 					<header class="category-heading">
-						<h2 id="category-heading-{index}">{category.category}</h2>
+						<h2 id="category-heading-{index}">
+							<a href={resolve('/categories/[category]', { category: data.categorySlugs[category.category] })}>
+								{category.category}
+							</a>
+						</h2>
 						<span>{category.gameCount} {category.gameCount === 1 ? 'game' : 'games'}</span>
 					</header>
 					<ul class="winner-list">
@@ -188,6 +192,17 @@
 
 	.category-section.featured h2 {
 		color: #5b42c2;
+	}
+
+	.category-heading h2 a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.category-heading h2 a:hover,
+	.category-heading h2 a:focus-visible {
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
 	}
 
 	.category-heading {
