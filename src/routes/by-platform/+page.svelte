@@ -60,7 +60,9 @@
 								<th scope="row">
 									<div class="platform">
 										<PlatformIcon platform={entry.platform ?? 'Unknown platform'} />
-										<span>{entry.platform ?? 'Unknown platform'}</span>
+										<a href={resolve('/by-platform/[platform]', { platform: entry.slug })}>
+											{entry.platform ?? 'Unknown platform'}
+										</a>
 									</div>
 								</th>
 								<td>{entry.games.toLocaleString()}</td>
@@ -164,6 +166,15 @@
 		display: flex;
 		align-items: center;
 		gap: 0.8rem;
+	}
+
+	.platform a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.platform a:hover {
+		text-decoration: underline;
 	}
 
 	td {

@@ -12,7 +12,7 @@
 		eyebrow: string;
 		title: string;
 		description: string;
-		backHref?: '/' | '/candidates' | '/winners-by-category';
+		backHref?: '/' | '/by-platform' | '/candidates' | '/winners-by-category';
 		backLabel?: string;
 		note?: string;
 	} = $props();

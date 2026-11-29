@@ -97,3 +97,15 @@ export type PlatformStats = {
 	nominations: number;
 	wins: number;
 };
+
+export type PlatformGame = {
+	name: string;
+	wins: number;
+	nominations: number;
+	releaseYear: string | null;
+};
+
+export type PlatformDetail = PlatformStats & {
+	slug: string;
+	candidates: PlatformGame[];
+};

@@ -11,6 +11,7 @@ after(() => server.close());
 const { listAwardWinnersByCategory, listCandidateDetails, listPlatformStats, loadAwardTables } =
 	await server.ssrLoadModule('/src/lib/awards.ts');
 const { normalizePlatforms } = await server.ssrLoadModule('/src/lib/platforms.ts');
+const { listPlatformDetails } = await server.ssrLoadModule('/src/lib/services/platform-stats.ts');
 
 const columns = [
 	'year', 'ceremony', 'category', 'nominee', 'associated_games',
@@ -78,8 +79,60 @@ test('groups games with no recorded platform separately', () => {
 	])]), [{ platform: null, games: 1, nominations: 1, wins: 1 }]);
 });
 
+test('ranks platform games by wins, nominations, and release year', () => {
+	const rows = [
+		['2024', 'Awards', 'One', 'Alpha', 'Alpha', 'Alpha: 2010', 'Alpha: PC, Console', 'Alpha', 'awarded'],
+		['2024', 'Awards', 'Two', 'Alpha', 'Alpha', '', '', 'Alpha', 'awarded'],
+		['2024', 'Awards', 'One', 'Beta', 'Beta', 'Beta: 2023', 'Beta: PC', 'Beta', 'awarded'],
+		['2024', 'Awards', 'Two', 'Beta', 'Beta', '', '', 'Other', 'awarded'],
+		['2024', 'Awards', 'Three', 'Beta', 'Beta', '', '', 'Beta', 'pending'],
+		['2024', 'Awards', 'One', 'Older', 'Older', 'Older: 2018', 'Older: PC', 'Other', 'awarded'],
+		['2024', 'Awards', 'One', 'Newer', 'Newer', 'Newer: 2022', 'Newer: PC', 'Other', 'awarded'],
+		['2024', 'Awards', 'One', 'Another', 'Another', 'Another: 2022', 'Another: PC', 'Other', 'awarded'],
+		['2024', 'Awards', 'One', 'Unknown', 'Unknown', '', 'Unknown: PC', 'Other', 'awarded'],
+		['2024', 'Awards', 'One', 'Newer', 'Newer', 'Newer: 2024', 'Newer: PC', 'Other', 'awarded'],
+		['2024', 'Awards', 'One', 'No platform', 'No platform', '', '', 'No platform', 'awarded']
+	];
+	const tables = [table(rows)];
+	const details = listPlatformDetails(tables);
+	const pc = details.find(({ platform }) => platform === 'PC');
+	assert.deepEqual(pc.candidates, [
+		{ name: 'Alpha', wins: 2, nominations: 2, releaseYear: '2010' },
+		{ name: 'Beta', wins: 1, nominations: 3, releaseYear: '2023' },
+		{ name: 'Another', wins: 0, nominations: 1, releaseYear: '2022' },
+		{ name: 'Newer', wins: 0, nominations: 1, releaseYear: '2022' },
+		{ name: 'Older', wins: 0, nominations: 1, releaseYear: '2018' },
+		{ name: 'Unknown', wins: 0, nominations: 1, releaseYear: null }
+	]);
+	assert.deepEqual(details.find(({ platform }) => platform === 'Console').candidates, [pc.candidates[0]]);
+	assert.equal(details.find(({ platform }) => platform === null).candidates[0].name, 'No platform');
+	assert.deepEqual(details.map(({ platform, games, nominations, wins }) => ({ platform, games, nominations, wins })),
+		listPlatformStats(tables));
+	for (const detail of details) {
+		assert.equal(detail.games, detail.candidates.length);
+		assert.equal(detail.wins, detail.candidates.reduce((sum, candidate) => sum + candidate.wins, 0));
+		assert.equal(detail.nominations, detail.candidates.reduce((sum, candidate) => sum + candidate.nominations, 0));
+	}
+});
+
+test('generates distinct stable slugs for colliding platforms and unknown', () => {
+	const rows = [
+		['2024', 'Awards', 'Game', 'A', 'A', '', 'A: Foo!, Foo+, Unknown platform', 'A', 'awarded'],
+		['2024', 'Awards', 'Game', 'B', 'B', '', '', 'A', 'awarded']
+	];
+	const slugs = (input) => Object.fromEntries(
+		listPlatformDetails([table(input)]).map(({ platform, slug }) => [platform ?? '(missing)', slug])
+	);
+	const first = slugs(rows);
+	assert.equal(new Set(Object.values(first)).size, 4);
+	assert.equal(first['(missing)'], 'unknown-platform');
+	assert.notEqual(first['Unknown platform'], first['(missing)']);
+	assert.deepEqual(slugs([...rows].reverse()), first);
+});
+
 test('surfaces CSV parse errors', () => {
 	assert.throws(() => listPlatformStats([{ ...table([]), errors: ['bad CSV'] }]), /bad CSV/);
+	assert.throws(() => listPlatformDetails([{ ...table([]), errors: ['bad CSV'] }]), /bad CSV/);
 });
 
 test('merges Mega Drive and Genesis aliases without duplicate platforms', () => {

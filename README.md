@@ -46,7 +46,10 @@ for its first release. Wins are included in nominations; simultaneous launches
 count on each platform, so platform totals overlap. Games without a recorded
 first-release platform appear under Unknown platform. Non-game award tables and
 entries without an associated game are excluded. Platform names are shown as
-recorded in the source data.
+recorded in the source data. Select a platform to browse its games ranked by
+wins, then nominations, then first-release year (newest first; unknown years
+last). Select a game to open its candidate profile; profile totals can include
+awards outside the game table used for platform counts.
 
 CSV files are bundled when the app is built, so rebuild and redeploy after
 changing or adding files. The dev server picks up edits; restart it if a newly
